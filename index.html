@@ -290,7 +290,6 @@ rt{font-family:"PingFang SC",system-ui,sans-serif;font-size:.42em;color:var(--so
 
 .profwrap{position:relative;display:grid}
 .profdel{position:absolute;top:10px;right:10px;min-width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.08);color:var(--soft);font-size:18px;padding:0 10px}
-.profdel.on{background:var(--bad);color:#fff}
 .addprof{border:3px dashed rgba(0,0,0,.15)}
 .addkid{max-width:640px;margin:0 auto}
 .nkin{width:100%;margin-top:10px;font-size:30px;line-height:1.3;font-family:inherit;padding:12px 18px;border-radius:18px;border:3px solid var(--line);background:var(--panel);color:var(--ink);-webkit-user-select:text;user-select:text}
@@ -357,7 +356,8 @@ const kidSave = id => (save[id] ||= {lv:null, pin:null, best:{}});
 const KZH = {1:'小一',2:'小二',3:'小三',4:'小四',5:'小五',6:'小六'};
 const KCOLS = ['#2f7fe0','#e0413a','#14917f','#b5317a','#d98a00','#5b3bb5','#3f9d3a','#c2410c'];
 (save._kids || []).forEach(k=>KIDS.push(k));
-let NK = {name:'', p:1, del:null};
+Object.entries(save._edit || {}).forEach(([id,e])=>{ const k = KIDS.find(x=>x.id===id); if(k) Object.assign(k, e); });
+let NK = {id:null, name:'', p:1, del:false};
 
 /* ---------- state ---------- */
 let S = {view:'profiles', kid:null, lv:3, sid:0, qi:0, tries:0, first:0, solved:false, rate:'n'};
@@ -415,29 +415,39 @@ function header(title, showMe){
 function vProfiles(){
   $('hdr').hidden = true;
   app.innerHTML = `<div class="hero"><div><h2 class="fun">华文乐园</h2><p>你是谁？点一点你的名字</p></div></div>
-  <div class="grid">${KIDS.map(k=>`<div class="profwrap"><button class="prof" data-kid="${esc(k.id)}"><span class="av" style="background:${k.col}">${esc(Array.from(k.name)[0]||'?')}</span><b>${esc(k.name)}</b><span>${esc(KZH[k.p]||'')} · Primary ${k.p}</span></button>${k.custom?`<button class="profdel${NK.del===k.id?' on':''}" data-delkid="${esc(k.id)}" aria-label="删除">${NK.del===k.id?'确定删除？':'✕'}</button>`:''}</div>`).join('')}
+  <div class="grid">${KIDS.map(k=>`<div class="profwrap"><button class="prof" data-kid="${esc(k.id)}"><span class="av" style="background:${k.col}">${esc(Array.from(k.name)[0]||'?')}</span><b>${esc(k.name)}</b><span>${esc(KZH[k.p]||'')} · Primary ${k.p}</span></button><button class="profdel" data-editkid="${esc(k.id)}" aria-label="修改">✎</button></div>`).join('')}
     <button class="prof addprof" id="addkid"><span class="av" style="background:rgba(0,0,0,.08);color:var(--soft)">＋</span><b>加一个人</b><span>Add a profile</span></button></div>
   <p class="note">进度只保存在这台 iPad 上</p>`;
 }
 function vAddKid(){
-  header('加一个人', false);
+  const ed = NK.id ? KIDS.find(k=>k.id===NK.id) : null;
+  header(ed ? '修改：'+ed.name : '加一个人', false);
   app.innerHTML = `<section class="qcard addkid">
     <h2 class="fh">名字 Name</h2>
     <input id="nkname" class="nkin" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="写名字" value="${esc(NK.name)}">
     <h2 class="fh" style="margin-top:22px">年级 Level</h2>
     <div class="lvbar nklv">${[1,2,3,4,5,6].map(l=>`<button class="chip${l===NK.p?' on':''}" data-klv="${l}">P${l} ${KZH[l]}</button>`).join('')}</div>
-    <div class="row" style="margin-top:20px"><button class="big fun" id="savekid">保存</button></div>
+    <div class="row" style="margin-top:20px"><button class="big fun" id="savekid">保存</button>
+      ${ed && ed.custom ? `<button class="big fun${NK.del?' delon':''}" id="delkid" style="background:${NK.del?'var(--bad)':'#fff'};color:${NK.del?'#fff':'var(--bad)'};border:3px solid var(--bad)">${NK.del?'确定删除？':'删除这个人'}</button>`:''}</div>
     <p class="fheard" id="nkmsg"></p>
   </section>`;
-  setTimeout(()=>$('nkname')?.focus(), 50);
+  if(!ed) setTimeout(()=>$('nkname')?.focus(), 50);
 }
 function saveKid(){
   const name = ($('nkname').value||'').trim();
   if(!name){ $('nkmsg').textContent = '请先写名字。'; return; }
-  if(KIDS.some(k=>k.name.toLowerCase()===name.toLowerCase())){ $('nkmsg').textContent = '已经有这个名字了。'; return; }
-  const k = {id:'k'+Date.now().toString(36), name, p:NK.p, col:KCOLS[(save._kids||[]).length % KCOLS.length], custom:true};
-  (save._kids ||= []).push(k); KIDS.push(k); persist();
-  NK = {name:'', p:1, del:null}; go('profiles');
+  if(KIDS.some(k=>k.id!==NK.id && k.name.toLowerCase()===name.toLowerCase())){ $('nkmsg').textContent = '已经有这个名字了。'; return; }
+  if(NK.id){
+    const k = KIDS.find(x=>x.id===NK.id);
+    if(k.p!==NK.p){ const ks = kidSave(k.id); ks.lv = null; ks.flv = null; ks.pin = null; }
+    k.name = name; k.p = NK.p;
+    if(k.custom){ const c = (save._kids||[]).find(x=>x.id===k.id); if(c){ c.name = name; c.p = NK.p; } }
+    else (save._edit ||= {})[k.id] = {name, p:NK.p};
+  } else {
+    const k = {id:'k'+Date.now().toString(36), name, p:NK.p, col:KCOLS[(save._kids||[]).length % KCOLS.length], custom:true};
+    (save._kids ||= []).push(k); KIDS.push(k);
+  }
+  persist(); NK = {id:null, name:'', p:1, del:false}; go('profiles');
 }
 function vGames(){
   header('选一个游戏', true);
@@ -1196,11 +1206,9 @@ document.addEventListener('click', e=>{
   const t = e.target.closest('button,.c'); if(!t) return;
   if(t.classList.contains('c')) return tapChar(t);
   if(t.dataset.f) return fClick(t);
-  if(t.dataset.kid){ S.kid = t.dataset.kid; NK.del = null; return go('games'); }
-  if(t.dataset.delkid){ const id = t.dataset.delkid;
-    if(NK.del!==id){ NK.del = id; return vProfiles(); }
-    save._kids = (save._kids||[]).filter(k=>k.id!==id); delete save[id]; const i = KIDS.findIndex(k=>k.id===id); if(i>=0) KIDS.splice(i,1); persist(); NK.del = null; return vProfiles(); }
-  if(t.dataset.klv){ NK.p = +t.dataset.klv; NK.name = $('nkname').value; return vAddKid(); }
+  if(t.dataset.kid){ S.kid = t.dataset.kid; return go('games'); }
+  if(t.dataset.editkid){ const k = KIDS.find(x=>x.id===t.dataset.editkid); NK = {id:k.id, name:k.name, p:k.p, del:false}; return go('addkid'); }
+  if(t.dataset.klv){ NK.p = +t.dataset.klv; NK.name = $('nkname').value; NK.del = false; return vAddKid(); }
   if(t.dataset.go){ hush(); if(t.dataset.game) S.game = t.dataset.game; return go(t.dataset.go); }
   if(t.dataset.cat){ S.cat = +t.dataset.cat; S.game='tech'; t.querySelector('b').textContent += ' …'; return loadStory().then(()=>go('titems'), ()=>{ go('titems'); toast('录音还没加载好，请检查网络。'); }); }
   if(t.dataset.item){ return tStart(+t.dataset.item); }
@@ -1214,7 +1222,9 @@ document.addEventListener('click', e=>{
   if(t.dataset.a!==undefined && t.classList.contains('ans')) return answer(t);
   if(t.dataset.say!==undefined){ hush(); const q = STORIES[S.sid].levels[S.lv].qs[S.qi]; return speak(t.dataset.say==='q' ? q.q : q.o[+t.dataset.say]); }
   switch(t.id){
-    case 'addkid': NK.del = null; return go('addkid');
+    case 'addkid': NK = {id:null, name:'', p:1, del:false}; return go('addkid');
+    case 'delkid': { if(!NK.del){ NK.del = true; NK.name = $('nkname').value; return vAddKid(); }
+      const id = NK.id; save._kids = (save._kids||[]).filter(k=>k.id!==id); delete save[id]; const i = KIDS.findIndex(k=>k.id===id); if(i>=0) KIDS.splice(i,1); persist(); NK = {id:null, name:'', p:1, del:false}; return go('profiles'); }
     case 'savekid': return saveKid();
     case 'back': hush(); if(S.view[0]==='f'){ fStopListen(); F.egg = null; } return go({addkid:'profiles', games:'profiles', stories:'games', read:'stories', quiz:'read', finish:'stories', tcats:'games', titems:'tcats', tplay:'titems', tfinish:'titems', xcats:'games', xitems:'xcats', xplay:'xitems', fhome:'games', fcard:'fhome', feggs:'fhome', fcoll:'fhome', ftrade:'fhome'}[S.view] || 'profiles');
     case 'readall': if(reading){ hush(); } else { reading = true; setReadBtn(); readSentence(readFrom); } return;
