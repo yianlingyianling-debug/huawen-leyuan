@@ -898,21 +898,45 @@ function fListen(j){
     DICT.start({language:'zh'}).catch(e=>{ F.state='idle'; if(e && (e.code==='not_granted'||e.code==='unavailable')) F.noMic = true; else toast('听不到声音（'+(e&&e.code||'error')+'），请再试一次。'); fPaintMic(); });
     clearTimeout(listenT); listenT = setTimeout(()=>{ if(F.state==='listening') DICT.stop().catch(()=>{}); }, 5000);
   } else if(SR){
-    try {
-      rec = new SR(); rec.lang = 'zh-CN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-      rec.onresult = e => { let alts = []; for(const r of e.results) for(let i=0;i<r.length;i++) alts.push(r[i].transcript);
-        const fin = e.results[e.results.length-1].isFinal; const hit = alts.find(fMatch); done(hit || alts[0] || '', fin); };
-      rec.onerror = e => { if(F.state!=='listening') return; F.state='idle'; if(e.error==='not-allowed'||e.error==='service-not-allowed'){ F.noMic = true; toast('请允许使用麦克风；iPad 上还要在「设置 → 通用 → 键盘」里打开听写。'); } else if(e.error!=='no-speech' && e.error!=='aborted') toast('听不清楚（'+e.error+'），请再试一次。'); fPaintMic(); };
-      rec.onend = () => { if(F.state==='listening') done(F.heard,true); };
-      F.state='listening'; fPaintMic(); rec.start();
-      clearTimeout(listenT); listenT = setTimeout(()=>{ try{ rec && rec.stop(); }catch(e){} }, 6000);
-    } catch(e){ F.state='idle'; F.noMic = true; fPaintMic(); }
+    srDone = done; F.state='listening'; fPaintMic(); srStart(0);
   } else { F.noMic = true; fPaintMic(); }
 }
+/* one recogniser, reused; a new listen waits until the last one has really ended (Safari needs this) */
+let srDone = null, srActive = false, srPending = false, srStartT = null;
+function srMake(){
+  rec = new SR(); rec.lang = 'zh-CN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec.onstart = () => { srActive = true; clearTimeout(srStartT); };
+  rec.onresult = e => { if(F.state!=='listening' || !srDone) return; let alts = []; for(const r of e.results) for(let i=0;i<r.length;i++) alts.push(r[i].transcript);
+    const fin = e.results[e.results.length-1].isFinal; const hit = alts.find(fMatch); srDone(hit || alts[0] || '', fin); };
+  rec.onerror = e => {
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ F.state='idle'; F.noMic = true; toast('请允许使用麦克风；iPad 上还要在「设置 → 通用 → 键盘」里打开听写。'); fPaintMic(); return; }
+    if(F.state==='listening' && e.error!=='no-speech' && e.error!=='aborted') F.srErr = e.error;
+  };
+  rec.onend = () => {
+    srActive = false;
+    if(srPending){ srPending = false; if(F.state==='listening') return setTimeout(()=>srStart(0), 150); }
+    if(F.state==='listening' && srDone) srDone(F.heard, true);
+  };
+}
+function srStart(tries){
+  if(F.state!=='listening') return;
+  if(srActive){ srPending = true; try{ rec.abort(); }catch(e){} return; }
+  try {
+    if(!rec) srMake();
+    F.srErr = '';
+    rec.start();
+    clearTimeout(srStartT); srStartT = setTimeout(()=>{ if(!srActive && F.state==='listening'){ try{ rec.abort(); }catch(e){} rec = null; if(tries<2) srStart(tries+1); else { F.state='idle'; toast('麦克风没有反应，请再点一次。'); fPaintMic(); } } }, 2500);
+    clearTimeout(listenT); listenT = setTimeout(()=>{ try{ rec && rec.stop(); }catch(e){} }, 6000);
+  } catch(e){
+    rec = null;
+    if(tries<2) setTimeout(()=>srStart(tries+1), 400);
+    else { F.state='idle'; toast('麦克风没有反应，请再点一次。'); fPaintMic(); }
+  }
+}
 function fStopListen(user){
-  clearTimeout(listenT);
+  clearTimeout(listenT); clearTimeout(srStartT);
   const was = F.state; F.state = 'idle';
-  if(rec){ try{ rec.abort(); }catch(e){} rec = null; }
+  if(rec && srActive){ try{ rec.stop(); }catch(e){} }
   if(DICT && DICT.active()) DICT.stop().catch(()=>{});
   if(user && was==='listening') fPaintMic();
 }
@@ -924,7 +948,7 @@ function fRight(){
   if(!ks.ftoday[key]){ ks.ftoday[key] = 1; ks.pts++; got = true; if(ks.pts%10===0){ ks.eggs++; egg = true; } }
   ks.fok[w.c] = (ks.fok[w.c]||0) + 1; persist();
   F.msg = egg ? 'egg' : got ? 'pt' : 'again';
-  speak('对了！');
+  setTimeout(()=>speak('对了！'), 250);
   fPaintMic(); fPaintScore();
 }
 function fWrong(){ F.tries++; F.msg = 'no'; speak('不太对哦，再读一次。'); fPaintMic(); }
