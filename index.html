@@ -271,6 +271,7 @@ rt{font-family:"PingFang SC",system-ui,sans-serif;font-size:.42em;color:var(--so
 .split.f4 .right{order:0}
 .fword.on{border-color:var(--bad);animation:pulse 1s infinite}
 .fword.sel{border-color:var(--sun)}
+.fword.shake{animation:shake .4s}
 .fword.ok{border-color:var(--ok);background:light-dark(#e2f6ea,#123d26)}
 .fwok{display:none;position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--ok);color:#fff;font:700 18px/30px system-ui,sans-serif}
 .fword.ok .fwok{display:block}
@@ -879,7 +880,7 @@ function fMatch(text){
 }
 function fListen(j){
   if(F.state==='listening'){ const same = F.pi===j; fStopListen(true); if(same) return; }
-  hush(); F.pi = j; F.heard = ''; F.msg = '';
+  const wasPlaying = !player.paused; hush(); F.pi = j; F.heard = ''; F.msg = '';
   if(F.noMic || (!canListen() && (!inClaude || dictTried))){ F.noMic = true; return fPaintMic(); }
   const done = (text, final) => {
     if(F.state!=='listening') return;
@@ -898,38 +899,44 @@ function fListen(j){
     DICT.start({language:'zh'}).catch(e=>{ F.state='idle'; if(e && (e.code==='not_granted'||e.code==='unavailable')) F.noMic = true; else toast('听不到声音（'+(e&&e.code||'error')+'），请再试一次。'); fPaintMic(); });
     clearTimeout(listenT); listenT = setTimeout(()=>{ if(F.state==='listening') DICT.stop().catch(()=>{}); }, 5000);
   } else if(SR){
-    srDone = done; F.state='listening'; fPaintMic(); srStart(0);
+    srDone = done; F.state='listening'; fPaintMic(); setTimeout(()=>srStart(0), wasPlaying ? 350 : 0);
   } else { F.noMic = true; fPaintMic(); }
 }
-/* one recogniser, reused; a new listen waits until the last one has really ended (Safari needs this) */
-let srDone = null, srActive = false, srPending = false, srStartT = null;
+/* a fresh recogniser for every listen; the next one starts only once the last has really ended (iPad Safari needs this) */
+let srDone = null, srActive = false, srPending = false, srStartT = null, srWaitT = null;
 function srMake(){
-  rec = new SR(); rec.lang = 'zh-CN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-  rec.onstart = () => { srActive = true; clearTimeout(srStartT); };
-  rec.onresult = e => { if(F.state!=='listening' || !srDone) return; let alts = []; for(const r of e.results) for(let i=0;i<r.length;i++) alts.push(r[i].transcript);
+  const r = new SR(); r.lang = 'zh-CN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  r.onstart = () => { if(rec===r){ srActive = true; clearTimeout(srStartT); } };
+  r.onresult = e => { if(rec!==r || F.state!=='listening' || !srDone) return; let alts = []; for(const x of e.results) for(let i=0;i<x.length;i++) alts.push(x[i].transcript);
     const fin = e.results[e.results.length-1].isFinal; const hit = alts.find(fMatch); srDone(hit || alts[0] || '', fin); };
-  rec.onerror = e => {
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ F.state='idle'; F.noMic = true; toast('请允许使用麦克风；iPad 上还要在「设置 → 通用 → 键盘」里打开听写。'); fPaintMic(); return; }
-    if(F.state==='listening' && e.error!=='no-speech' && e.error!=='aborted') F.srErr = e.error;
+  r.onerror = e => {
+    if(rec!==r) return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){ F.state='idle'; F.noMic = true; toast('请允许使用麦克风；iPad 上还要在「设置 → 通用 → 键盘」里打开听写。'); fPaintMic(); }
   };
-  rec.onend = () => {
-    srActive = false;
-    if(srPending){ srPending = false; if(F.state==='listening') return setTimeout(()=>srStart(0), 150); }
+  r.onend = () => {
+    if(rec!==r) return;
+    srActive = false; rec = null;
+    if(srPending){ srPending = false; clearTimeout(srWaitT); if(F.state==='listening') return setTimeout(()=>srStart(0), 200); return; }
     if(F.state==='listening' && srDone) srDone(F.heard, true);
   };
+  return r;
 }
 function srStart(tries){
   if(F.state!=='listening') return;
-  if(srActive){ srPending = true; try{ rec.abort(); }catch(e){} return; }
+  if(rec && srActive){
+    // the last listen hasn't finished: stop it and start when it ends (or after 1 s if it never says so)
+    srPending = true; try{ rec.abort(); }catch(e){}
+    clearTimeout(srWaitT); srWaitT = setTimeout(()=>{ if(srPending){ srPending = false; srActive = false; rec = null; srStart(tries); } }, 1000);
+    return;
+  }
   try {
-    if(!rec) srMake();
-    F.srErr = '';
+    rec = srMake();
     rec.start();
-    clearTimeout(srStartT); srStartT = setTimeout(()=>{ if(!srActive && F.state==='listening'){ try{ rec.abort(); }catch(e){} rec = null; if(tries<2) srStart(tries+1); else { F.state='idle'; toast('麦克风没有反应，请再点一次。'); fPaintMic(); } } }, 2500);
+    clearTimeout(srStartT); srStartT = setTimeout(()=>{ if(!srActive && F.state==='listening'){ try{ rec && rec.abort(); }catch(e){} rec = null; if(tries<2) srStart(tries+1); else { F.state='idle'; toast('麦克风没有反应，请再点一次。'); fPaintMic(); } } }, 2500);
     clearTimeout(listenT); listenT = setTimeout(()=>{ try{ rec && rec.stop(); }catch(e){} }, 6000);
   } catch(e){
-    rec = null;
-    if(tries<2) setTimeout(()=>srStart(tries+1), 400);
+    rec = null; srActive = false;
+    if(tries<2) setTimeout(()=>srStart(tries+1), 500);
     else { F.state='idle'; toast('麦克风没有反应，请再点一次。'); fPaintMic(); }
   }
 }
@@ -951,7 +958,7 @@ function fRight(){
   setTimeout(()=>speak('对了！'), 250);
   fPaintMic(); fPaintScore();
 }
-function fWrong(){ F.tries++; F.msg = 'no'; speak('不太对哦，再读一次。'); fPaintMic(); }
+function fWrong(){ F.tries++; F.msg = 'no'; fPaintMic(); const c = app.querySelector('.fword[data-v="'+F.pi+'"]'); if(c){ c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); } }
 
 function fScoreHTML(){
   const ks = fSave(), n = ks.pts%10;
