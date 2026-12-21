@@ -1425,6 +1425,8 @@ const P5AB = {r:'认', w:'写', u:'用'}, P5INT = [0,1,3,7,14,28,56];
 const G5 = {pg:'p4', C:null, byC:{}, ST:null, LV:{}, AUD:{}, load:{}, q:null, fb:null, practice:false, PR:{}, gate:false, sel:null, msg:''};
 const P5ALL = {};
 function p5store(id){ if(!P5ALL[id]){ let o = {}; try { o = JSON.parse(localStorage.getItem(PG[id].key)) || {}; } catch(e) {} P5ALL[id] = o; } return P5ALL[id]; }
+/* one-time reset (Yian, 2026-12-22): clear the trial progress in the new programmes; P4 (hwly-p4) and app-wide stars are kept */
+try { if(!localStorage.getItem('hwly-reset-20261222')){ ['hwly-y5','hwly-r3','hwly-y4','hwly-r1','hwly-y2','hwly-y1'].forEach(k=>localStorage.removeItem(k)); localStorage.setItem('hwly-reset-20261222','1'); } } catch(e) {}
 const p5persist = () => { if(G5.practice) return; for(const id in P5ALL){ try { localStorage.setItem(PG[id].key, JSON.stringify(P5ALL[id])); } catch(e) {} } };
 const p5new = () => ({v:1, ses:0, hist:[], streak:{n:0, last:null, best:0}, xp:0, badges:{}, set:{min:20, diff:1, focus:[], fchars:'', perDay:1}, ch:{}, ph:{}, cur:null, ret:{d7:[0,0], d14:[0,0], d28:[0,0]}, diag:0, acc:[], best:{}});
 const p5newFor = id => { const r = p5new(); if(PG[id].mode==='year'){ r.set.min = PG[id].lv <= 2 ? 20 : 25; r.set.newPer = 2; } return r; };
