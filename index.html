@@ -1418,7 +1418,7 @@ const PG = {
   y2:{lv:2, mode:'year', key:'hwly-y2', kids:['meyer'], name:'二年级新字之旅', sub:'二年级新字 · 九个月 · 每天 2 个', prev:'r1'},
   y1:{lv:1, mode:'year', key:'hwly-y1', kids:['reuel'], name:'一年级新字之旅', sub:'一年级新字 · 九个月 · 每天 2 个', prev:null},
 };
-const PG_ON = ["p4", "y5"]; // programmes whose content ships in this build
+const PG_ON = ["p4", "y5", "r3", "y4"]; // programmes whose content ships in this build
 const P5LVN = {1:'一',2:'二',3:'三',4:'四',5:'五',6:'六'};
 const P5ST = ['新','认识','学习中','牢固','掌握'], P5STE = ['New','Familiar','Learning','Strong','Mastered'];
 const P5AB = {r:'认', w:'写', u:'用'}, P5INT = [0,1,3,7,14,28,56];
@@ -1427,7 +1427,7 @@ const P5ALL = {};
 function p5store(id){ if(!P5ALL[id]){ let o = {}; try { o = JSON.parse(localStorage.getItem(PG[id].key)) || {}; } catch(e) {} P5ALL[id] = o; } return P5ALL[id]; }
 const p5persist = () => { if(G5.practice) return; for(const id in P5ALL){ try { localStorage.setItem(PG[id].key, JSON.stringify(P5ALL[id])); } catch(e) {} } };
 const p5new = () => ({v:1, ses:0, hist:[], streak:{n:0, last:null, best:0}, xp:0, badges:{}, set:{min:20, diff:1, focus:[], fchars:'', perDay:1}, ch:{}, ph:{}, cur:null, ret:{d7:[0,0], d14:[0,0], d28:[0,0]}, diag:0, acc:[], best:{}});
-const p5newFor = id => { const r = p5new(); if(PG[id].mode==='year'){ r.set.min = 25; r.set.newPer = 2; } return r; };
+const p5newFor = id => { const r = p5new(); if(PG[id].mode==='year'){ r.set.min = PG[id].lv <= 2 ? 20 : 25; r.set.newPer = 2; } return r; };
 const p5R = () => G5.practice ? (G5.PR[G5.pg] ||= JSON.parse(JSON.stringify(p5store(G5.pg)[S.kid] || p5newFor(G5.pg)))) : (p5store(G5.pg)[S.kid] ||= p5newFor(G5.pg));
 const PGc = () => PG[G5.pg];
 const p5N = () => G5.C ? G5.C.chars.length : 0;
@@ -1722,7 +1722,7 @@ function p5others(c, n, filt){ // phrases from other characters of the same / ne
 }
 const p5blank = (t, c) => esc(t).replace(c, '<b class="gap">？</b>');
 function p5make(item){
-  const {c, ab, g} = item, x = c && G5.byC[c], Q = {item, g, ab, c, kind:'choice', hint:false, sd: c && G5.ST ? G5.ST[c] : null};
+  let {c, ab, g} = item; const x = c && G5.byC[c], Q = {item, g, ab, c, kind:'choice', hint:false, sd: c && G5.ST ? G5.ST[c] : null};
   const opts = (right, wrongs, key) => { const o = shuf([right, ...wrongs.slice(0,3)]); return {o, a: o.indexOf(right)}; };
   if(g==='learn' || g==='guide'){ const p = p5pickPh(c, 's') || p5pickPh(c); Q.kind = 'none'; Q.ph = p; Q.step = item.step; Q.reteach = item.reteach; return Q; }
   if(g==='story'){ const st = G5.C.stories && G5.C.stories[item.ls]; if(!st) return null; Q.kind = 'none'; Q.story = st; Q.ls = item.ls; return Q; }
@@ -1736,6 +1736,7 @@ function p5make(item){
   }
   const need = {fill:'s', fillsay:'s', sbuild:'sb', pic:'pic'}[g];
   const P = p5pickPh(c, need) || p5pickPh(c); Q.ph = P; const p = P.p;
+  if(need && !p[need]){ g = need==='pic' ? 'listen' : need==='sb' && p.s ? 'fillsay' : 'wordbh'; Q.g = g; }
   const noShare = o => !Array.from(o.p.t).some(ch=>p.t.includes(ch));
   switch(g){
     case 'listen': { const w = p5others(c, 3, noShare).map(o=>o.p.t); Object.assign(Q, opts(p.t, w)); Q.prompt = '听一听，选出你听到的词语'; Q.audio = p.t; Q.sub = '点喇叭可以再听'; break; }
