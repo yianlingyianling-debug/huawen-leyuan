@@ -416,7 +416,7 @@ i.s1,.p5key.s1{background:#ffe7a3}i.s2,.p5key.s2{background:#ffc98a}i.s3,.p5key.
 .p5comp .p5slot{font-size:22px;min-width:3.2em}
 .p5slot.fix{background:#fff3c4;border:2px solid #f0b400;color:#7a5200}
 .p5dist{display:flex;align-items:center;gap:12px;margin:10px 0}
-.p5dist b{width:28px;font-size:20px}
+.p5dist b{width:48px;font-size:18px;white-space:nowrap}
 .p5dist span{width:90px;text-align:right;color:var(--soft)}
 .p5sbar{flex:1;display:flex;height:30px;border-radius:15px;overflow:hidden;background:#f1f2f6}
 .p5sbar i{display:grid;place-items:center;font:600 13px/1 inherit;font-style:normal;color:#334}
@@ -430,6 +430,29 @@ i.s1,.p5key.s1{background:#ffe7a3}i.s2,.p5key.s2{background:#ffc98a}i.s3,.p5key.
 .p5gain{font-size:22px}
 .p5sum .fscore{justify-content:center;color:var(--ink);margin-top:10px}
 .p5sum .fscore .fcol{color:var(--ink);background:#eef1fb}
+/* programmes: guided learning, stories, route map */
+.p5step{display:inline-block;background:#e8f0ff;color:#2346c8;font-weight:700;font-size:15px;padding:4px 12px;border-radius:12px;margin:0 0 8px}
+.p5step.prev{background:#fff1d6;color:#8a5a00}
+.p5py.lg{font-size:34px;margin:4px 0}
+.p5parts.lg{font-size:44px;margin:10px 0}
+.p5why{font-size:20px;line-height:1.7;background:#f6f8ff;border-radius:14px;padding:10px 14px;text-align:left}
+.p5phlist{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;text-align:left;margin-top:6px}
+.p5phlist p{font-size:26px;margin:4px 0}
+.p5phlist small{font-size:14px;color:var(--soft)}
+b.hl{background:#ffe27a;border-radius:6px;padding:0 3px;font-weight:inherit}
+.p5story{text-align:left}
+.p5story h3{font-size:24px;margin:4px 0 10px}
+.p5story p{font-size:23px;line-height:2}
+.p5spic{font-size:64px;text-align:center;letter-spacing:10px}
+.p5ss{cursor:pointer;border-radius:8px}
+.p5ss:active{background:#e8f0ff}
+.p5en{font-size:17px!important;line-height:1.6!important;color:var(--soft);background:#f6f8ff;border-radius:12px;padding:10px 14px}
+.tb.on{background:var(--sun)}
+.p5wmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.p5week{background:#f1f2f6;border-radius:14px;padding:10px;text-align:center;border:3px solid transparent}
+.p5week b{display:block;font-size:17px}.p5week span{font-size:14px;color:var(--soft)}
+.p5week.done{background:#cfeedd}.p5week.cur{border-color:#2346c8;background:#fff}.p5week.cons{background:#fff4d6}
+.p5slist{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 </style>
 </head>
 <body>
@@ -609,10 +632,7 @@ function vGames(){
       <svg viewBox="0 0 110 110"><rect x="6" y="10" width="98" height="90" rx="22" fill="#8a4fd8"/><rect x="20" y="24" width="50" height="62" rx="10" fill="#fff" stroke="#1b2240" stroke-width="4"/><text x="45" y="68" text-anchor="middle" font-size="34" font-weight="700" fill="#8a4fd8" font-family="sans-serif">字</text><path d="M80 52 C94 52 96 76 82 84 C70 84 66 60 80 52 Z" fill="#fff6e0" stroke="#1b2240" stroke-width="4"/><circle cx="78" cy="66" r="4" fill="#ff9ccf"/></svg>
       <div><b class="fun">识字闯关</b><span>读生字卡，读对得分，开蛋收集 400 只伙伴</span></div>
     </button>
-    ${P5KIDS.includes(S.kid) ? `<button class="game" data-go="p5home" data-game="p4">
-      <svg viewBox="0 0 110 110"><rect x="6" y="10" width="98" height="90" rx="22" fill="#2e9d4a"/><path d="M55 20 C64 38 80 48 80 64 A25 25 0 0 1 30 64 C30 48 46 38 55 20Z" fill="#2346c8" stroke="#1b2240" stroke-width="4"/><circle cx="46" cy="62" r="5" fill="#fff"/><circle cx="64" cy="62" r="5" fill="#fff"/><text x="55" y="98" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="sans-serif">100</text></svg>
-      <div><b class="fun">华文百日闯关</b><span>每天一课：认、写、用 四年级 406 个生字</span></div>
-    </button>` : ''}
+    ${p5cards()}
     <button class="game" data-go="fhome" data-game="top">
       <svg viewBox="0 0 110 110"><rect x="6" y="10" width="98" height="90" rx="22" fill="#f08a00"/><g fill="#fff" stroke="#1b2240" stroke-width="3">${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${18+c*20}" y="${22+r*18}" width="16" height="13" rx="3"/>`).join('')).join('')}</g><text x="55" y="68" text-anchor="middle" font-size="30" font-weight="700" fill="#1b2240" font-family="sans-serif" stroke="#fff" stroke-width="5" paint-order="stroke">20</text></svg>
       <div><b class="fun">二十词快读</b><span>每课最常用的 20 个词语，一页读完</span></div>
@@ -1387,28 +1407,52 @@ function fClick(t){
   }
 }
 
-/* ---------- game 5: 华文百日闯关 — Elson's P4 mastery game (adaptive, spaced review) ---------- */
-const P5KEY = 'hwly-p4', P5KIDS = ['elson'];
+/* ---------- game 5: 华文百日闯关 & 新字之旅 — per-kid vocabulary mastery programmes (adaptive, spaced review) ---------- */
+/* programmes: r100 = 100-lesson revision of a finished level; year = nine-month first-time learning of next year's level */
+const PG = {
+  p4:{lv:4, mode:'r100', key:'hwly-p4', kids:['elson'], name:'华文百日闯关', sub:'四年级生字 · 100 课复习'},
+  y5:{lv:5, mode:'year', key:'hwly-y5', kids:['elson'], name:'五年级新字之旅', sub:'五年级新字 · 九个月 · 每天 2 个', prev:'p4'},
+  r3:{lv:3, mode:'r100', key:'hwly-r3', kids:['lyla'], name:'华文百日闯关', sub:'三年级生字 · 100 课复习'},
+  y4:{lv:4, mode:'year', key:'hwly-y4', kids:['lyla'], name:'四年级新字之旅', sub:'四年级新字 · 九个月 · 每天 2 个', prev:'r3'},
+  r1:{lv:1, mode:'r100', key:'hwly-r1', kids:['meyer'], name:'华文百日闯关', sub:'一年级生字 · 100 课复习'},
+  y2:{lv:2, mode:'year', key:'hwly-y2', kids:['meyer'], name:'二年级新字之旅', sub:'二年级新字 · 九个月 · 每天 2 个', prev:'r1'},
+  y1:{lv:1, mode:'year', key:'hwly-y1', kids:['reuel'], name:'一年级新字之旅', sub:'一年级新字 · 九个月 · 每天 2 个', prev:null},
+};
+const PG_ON = ["p4", "y5"]; // programmes whose content ships in this build
+const P5LVN = {1:'一',2:'二',3:'三',4:'四',5:'五',6:'六'};
 const P5ST = ['新','认识','学习中','牢固','掌握'], P5STE = ['New','Familiar','Learning','Strong','Mastered'];
 const P5AB = {r:'认', w:'写', u:'用'}, P5INT = [0,1,3,7,14,28,56];
-const G5 = {C:null, byC:{}, ST:null, AUD:{}, load:null, q:null, fb:null, practice:false, PR:null, gate:false, sel:null, msg:''};
-let P5ALL = {}; try { P5ALL = JSON.parse(localStorage.getItem(P5KEY)) || {}; } catch(e) {}
-const p5persist = () => { if(G5.practice) return; try { localStorage.setItem(P5KEY, JSON.stringify(P5ALL)); } catch(e) {} };
+const G5 = {pg:'p4', C:null, byC:{}, ST:null, LV:{}, AUD:{}, load:{}, q:null, fb:null, practice:false, PR:{}, gate:false, sel:null, msg:''};
+const P5ALL = {};
+function p5store(id){ if(!P5ALL[id]){ let o = {}; try { o = JSON.parse(localStorage.getItem(PG[id].key)) || {}; } catch(e) {} P5ALL[id] = o; } return P5ALL[id]; }
+const p5persist = () => { if(G5.practice) return; for(const id in P5ALL){ try { localStorage.setItem(PG[id].key, JSON.stringify(P5ALL[id])); } catch(e) {} } };
 const p5new = () => ({v:1, ses:0, hist:[], streak:{n:0, last:null, best:0}, xp:0, badges:{}, set:{min:20, diff:1, focus:[], fchars:'', perDay:1}, ch:{}, ph:{}, cur:null, ret:{d7:[0,0], d14:[0,0], d28:[0,0]}, diag:0, acc:[], best:{}});
-const p5R = () => G5.practice ? G5.PR : (P5ALL[S.kid] ||= p5new());
+const p5newFor = id => { const r = p5new(); if(PG[id].mode==='year'){ r.set.min = 25; r.set.newPer = 2; } return r; };
+const p5R = () => G5.practice ? (G5.PR[G5.pg] ||= JSON.parse(JSON.stringify(p5store(G5.pg)[S.kid] || p5newFor(G5.pg)))) : (p5store(G5.pg)[S.kid] ||= p5newFor(G5.pg));
+const PGc = () => PG[G5.pg];
+const p5N = () => G5.C ? G5.C.chars.length : 0;
+const p5kidPGs = kid => Object.keys(PG).filter(id=>PG_ON.includes(id) && PG[id].kids.includes(kid));
+function p5use(id){ G5.pg = id; const L = G5.LV[PG[id].lv]; if(L){ G5.C = L.C; G5.ST = L.ST; G5.byC = L.byC; } else { G5.C = null; } }
+function p5cards(){ return p5kidPGs(S.kid).map(id=>{ const g = PG[id], y = g.mode==='year';
+  return `<button class="game" data-go="p5home" data-game="${id}"><svg viewBox="0 0 110 110"><rect x="6" y="10" width="98" height="90" rx="22" fill="${y?'#d9480f':'#2e9d4a'}"/><path d="M55 20 C64 38 80 48 80 64 A25 25 0 0 1 30 64 C30 48 46 38 55 20Z" fill="#2346c8" stroke="#1b2240" stroke-width="4"/><circle cx="46" cy="62" r="5" fill="#fff"/><circle cx="64" cy="62" r="5" fill="#fff"/><text x="55" y="98" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="sans-serif">${y?'P'+g.lv+' 新':'100'}</text></svg>
+  <div><b class="fun">${g.name}</b><span>${g.sub}</span></div></button>`; }).join(''); }
 const p5day = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset()*6e4)/864e5) + (window.__p5shift||0); };
 const p5date = n => new Date(n*864e5).toISOString().slice(0,10);
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 const shuf = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const p5abs = x => x.w ? ['r','w','u'] : ['r','u'];
 
-function p5load(){
-  if(G5.C) return Promise.resolve();
-  return G5.load ||= Promise.all([loadJSON('p4/content.json'), loadJSON('p4/strokes.json')]).then(([C,ST])=>{
-    G5.C = C; G5.ST = ST; C.chars.forEach((x,i)=>{ x.i = i; G5.byC[x.c] = x; });
-  }).catch(e=>{ G5.load = null; throw e; });
+function p5loadLv(lv){
+  if(G5.LV[lv]) return Promise.resolve();
+  return G5.load[lv] ||= Promise.all([loadJSON('p'+lv+'/content.json'), loadJSON('p'+lv+'/strokes.json')]).then(([C,ST])=>{
+    const byC = {}; C.chars.forEach((x,i)=>{ x.i = i; byC[x.c] = x; }); G5.LV[lv] = {C, ST, byC};
+  }).catch(e=>{ G5.load[lv] = null; throw e; });
 }
-function p5audio(ls){ const k = 'p4-'+ls; if(G5.AUD[k]) return Promise.resolve(); return loadJSON('audio/'+k+'.json').then(d=>{ G5.AUD[k] = d; }).catch(()=>{}); }
+function p5load(){
+  const g = PGc(), lvs = [g.lv]; if(g.prev) lvs.push(PG[g.prev].lv);
+  return Promise.all(lvs.map(p5loadLv)).then(()=>p5use(G5.pg));
+}
+function p5audio(ls){ const k = 'p'+PGc().lv+'-'+ls; if(G5.AUD[k]) return Promise.resolve(); return loadJSON('audio/'+k+'.json').then(d=>{ G5.AUD[k] = d; }).catch(()=>{}); }
 function p5say(t, onend){ hush(); for(const k in G5.AUD){ const b = G5.AUD[k][t]; if(b) return playB64(b, onend, 1); } speak(t, onend); }
 function p5sayChar(c){ hush(); const x = G5.byC[c]; if(x && SYL[x.n]) return playB64(SYL[x.n]); speak(c); }
 
@@ -1456,7 +1500,9 @@ function p5grade(c, ab, res, kind, info){
   if(L){ if(a.st>before) (L.up[c+ab] = 1); if(a.st===4 && before<4 && p5mastered(c)) L.mast[c] = 1; }
   if(!G5.practice){ R.xp += res==='ok' ? (kind==='recall' ? 10 : 5) : res==='hint' ? 2 : 1; }
 }
-function p5phSeen(id, ok){ const R = p5R(), p = R.ph[id] ||= {n:0, ok:0, bad:0, last:null}; p.n++; if(ok===true) p.ok++; if(ok===false) p.bad++; p.last = p5day(); }
+function p5phSeen(id, ok){ const R = p5R(), d = p5day(), p = R.ph[id] ||= {n:0, ok:0, bad:0, last:null}; p.n++; p.last = d;
+  if(ok===true){ p.ok++; p.f ??= d; p.dd ||= []; if(!p.dd.includes(d)) { p.dd.push(d); if(p.dd.length>6) p.dd.shift(); } if(p.ok>=3 && p.dd.length>=2 && d - p.f>=7) p.m = 1; }
+  if(ok===false){ p.bad++; if(p.m){ p.m = 0; p.lapse = (p.lapse||0) + 1; } } }
 
 /* ---------- choosing what to practise ---------- */
 function p5prio(c, ab){
@@ -1482,7 +1528,7 @@ function p5notIntro(){ const R = p5R(), F_ = p5focus(); const list = G5.C.chars.
   if(F_.on) list.sort((a,b)=>((F_.ls.has(b.ls)||F_.fc.has(b.c))?1:0) - ((F_.ls.has(a.ls)||F_.fc.has(a.c))?1:0) || a.i-b.i);
   return list; }
 function p5phase(n){ return n<=2 ? 'diag' : n<=70 ? 'learn' : n<=90 ? 'cons' : n<=100 ? 'mast' : 'extra'; }
-const P5PH = {review:'复习挑战', diag:'摸底测验', learn:'学新字', cons:'巩固', mast:'掌握挑战', extra:'加练', boss:'大怪兽挑战', gym:'错字训练营', single:'单字练习'};
+const P5PH = {review:'复习挑战', diag:'摸底测验', learn:'学新字', cons:'巩固', mast:'掌握挑战', extra:'加练', boss:'大怪兽挑战', gym:'错字训练营', single:'单字练习', story:'小故事'};
 
 /* game picking for one ability at its stage */
 function p5game(c, ab, mode){
@@ -1510,7 +1556,7 @@ function p5build(kind, arg){
   const R = p5R(), d = p5day(), N = p5size(), n = R.ses+1, items = [];
   const it = (c, ab, g, round, extra) => items.push(Object.assign({c, ab, g, round}, extra||{}));
   let phase = kind==='today' ? p5phase(n) : kind;
-  if(kind==='today' && n%10===0 && n<=100) phase = 'boss';
+  if(kind==='today' && n%10===0 && n<=100 && PGc().mode!=='year') phase = 'boss';
   if(phase==='diag'){
     const pool = shuf(p5notIntro()).sort((a,b)=>a.ls-b.ls);
     const step = Math.max(1, Math.floor(pool.length/N)), pick = [];
@@ -1524,6 +1570,8 @@ function p5build(kind, arg){
     const all = Object.keys(R.ch).filter(c=>R.ch[c].intro!==null).flatMap(c=>p5abs(G5.byC[c]).map(ab=>({c, ab, a:R.ch[c].a[ab]})));
     all.sort((x,y)=>(y.a.bad + y.a.lapse*2 - y.a.st*2 + Object.values(R.ch[x.c].conf).length) - (x.a.bad + x.a.lapse*2 - x.a.st*2 + Object.values(R.ch[y.c].conf).length));
     all.slice(0, Math.min(N, 18)).forEach(({c, ab})=>it(c, ab, p5game(c, ab, 'review'), 'gym'));
+  } else if(phase==='story'){
+    it(null, 'u', 'story', 'story', {ls:arg}); it(null, 'u', 'comp', 'story', {ls:arg});
   } else if(phase==='single'){
     const c = arg; p5intro(c); it(c, 'r', 'learn', 'discover');
     p5abs(G5.byC[c]).forEach(ab=>{ it(c, ab, p5game(c, ab, 'learn'), 'single'); it(c, ab, p5game(c, ab, 'review'), 'single'); });
@@ -1552,23 +1600,109 @@ function p5build(kind, arg){
     news.forEach(x=>p5intro(x.c));
     if(!items.length) { const all = Object.keys(R.ch).filter(c=>R.ch[c].intro!==null); shuf(all).slice(0, N).forEach(c=>{ const ab = rnd(p5abs(G5.byC[c])); it(c, ab, p5game(c, ab, 'recall'), 'review'); }); }
   }
-  const order = ['diag','warm','discover','recog','write','use','review','boss','gym','single'];
+  const order = ['diag','warm','discover','recog','write','use','review','boss','gym','single','story'];
   items.sort((a,b)=>order.indexOf(a.round) - order.indexOf(b.round));
   return {kind, phase, n: kind==='today' ? n : null, day:d, items, i:0, t0:Date.now(), ms:0,
           log:{ok:0, bad:0, hint:0, asked:0, first:0, newc:items.filter(x=>x.newc&&x.g==='learn').map(x=>x.c), up:{}, mast:{}, wrong:{}, fixed:{}, start:{}}};
 }
+/* ---------- nine-month programme: curriculum pacing engine + guided learning ---------- */
+function p5yPlan(R){ // how many characters the plan expects to be introduced by today
+  const N = p5N(), d0 = R.d0 ?? p5day(), days = Math.max(0, p5day() - d0), per = R.set.newPer || 2;
+  const study = Math.floor(days/7)*6 + Math.min(6, days%7 + 1);
+  return {planned: Math.min(N, study*per), wk: Math.floor(days/7) + 1, endWk: Math.ceil(N/per/6), per};
+}
+function p5state(c){ // 全新 / 新学 / 忘记 / 牢固 / 掌握 — the four learning states the programme personalises for
+  const r = p5R().ch[c]; if(!r || r.intro===null) return 'new';
+  const abs = p5abs(G5.byC[c]), A = abs.map(k=>r.a[k]), d = p5day();
+  if(A.every(a=>a.st===4)) return 'mast';
+  if(A.some(a=>a.lapse>0 && a.st<=2) || A.some(a=>a.st<=2 && a.bad>=2 && a.lastBad!==null && a.lastBad>=(a.lastOk ?? -1) && d - (r.introD ?? r.intro ?? d) > 3)) return 'forgot';
+  if(A.every(a=>a.st>=3)) return 'strong';
+  return 'fresh';
+}
+const P5STATE = {new:'全新', fresh:'新学', forgot:'忘记了', strong:'牢固', mast:'掌握'};
+function p5buildYear(){
+  const R = p5R(), d = p5day(), N = Math.round((R.set.min||25)*60/30), n = R.ses + 1, items = [], g = PGc();
+  const it = (c, ab, gm, round, extra) => items.push(Object.assign({c, ab, g:gm, round}, extra||{}));
+  const notI = p5notIntro(), introN = p5N() - notI.length, plan = p5yPlan(R);
+  const doneToday = R.hist.filter(h=>h.kind==='today' && h.d===d).length;
+  let nNew = plan.per; const deficit = plan.planned - introN;
+  if(deficit > plan.per*2) nNew = Math.min(plan.per + 2, plan.per + Math.ceil(deficit/10));   // falling behind: catch up gently
+  if(doneToday && deficit<=0) nNew = 0;                                                        // a second lesson on the same day only revises
+  nNew = Math.min(nNew, notI.length);
+  const phase = notI.length ? 'learn' : (n - (R.allIn || n) < 36 ? 'cons' : 'mast');
+  if(!notI.length && !R.allIn) R.allIn = n;
+  const news = notI.slice(0, nNew), due = p5dueList().filter(x=>!news.some(y=>y.c===x.c)), used = new Set();
+  const take = (filter, k, round, mode) => { for(const x of due){ if(k<=0) break; const key = x.c+x.ab; if(used.has(key) || !filter(x)) continue; used.add(key); const st = p5state(x.c);
+    if(st==='forgot' && !items.some(y=>y.c===x.c && y.g==='learn') && items.filter(y=>y.reteach).length<4) it(x.c, 'r', 'learn', round, {reteach:true});
+    it(x.c, x.ab, p5game(x.c, x.ab, mode), round, st==='strong' || st==='mast' ? {nohint:true} : {}); k--; } };
+  const q = k => Math.max(1, Math.round(N*k));
+  // 1. warm-up: yesterday's newly learnt characters, recalled
+  const recent = Object.keys(R.ch).filter(c=>R.ch[c].introD!=null && d - R.ch[c].introD>=1 && d - R.ch[c].introD<=3);
+  recent.slice(0, 4).forEach(c=>{ const ab = rnd(p5abs(G5.byC[c])); used.add(c+ab); it(c, ab, p5game(c, ab, 'recall'), 'warm'); });
+  // 2. guided learning, seven steps for each new character
+  news.forEach(x=>{ const c = x.c, build = x.dec && x.dec.slice(1).every(p=>p.length===1);
+    it(c, 'r', 'guide', 'g1', {step:1, newc:true});                       // hear the pronunciation
+    it(c, 'r', 'guide', 'g2', {step:2, newc:true});                       // meaning through a picture and a situation
+    it(c, 'r', 'meaning', 'g2', {gstep:2, newc:true});
+    if(x.dec){ it(c, 'r', 'guide', 'g3', {step:3, newc:true}); it(c, x.w ? 'w' : 'r', build ? 'builder' : 'missing', 'g3', {gstep:3, newc:true}); } // components
+    it(c, 'u', 'guide', 'g4', {step:4, newc:true}); it(c, 'u', rnd(['pmean','wordb']), 'g4', {gstep:4, newc:true});   // common phrases
+    if(x.w){ it(c, 'w', 'stroke', 'g5', {gstep:5, newc:true}); it(c, 'w', 'lcw', 'g5', {gstep:5, newc:true}); }       // written form
+    const hasS = x.ph.some(i=>G5.C.ph[i].s); it(c, 'u', hasS ? 'fill' : 'wordb', 'g6', {gstep:6, newc:true});         // use in a sentence
+  });
+  // 3. adaptive review of this level (forgotten characters get re-taught first)
+  const prevShare = g.prev ? q(.15) : 0;
+  const load = () => items.reduce((t,x)=>t + (x.g==='guide' || x.g==='learn' ? .5 : 1), 0);
+  const reviewN = Math.max(4, Math.round(N - load() - prevShare - news.length*2 - (news.length ? 0 : 2) - 4));   // ~4 slots kept for retries of wrong answers
+  take(()=>true, reviewN, 'review', 'review');
+  // 4. mini-story: when a lesson's characters have all been introduced, read its story, then use its words
+  const introAfter = new Set([...Object.keys(R.ch).filter(c=>R.ch[c].intro!==null), ...news.map(x=>x.c)]);
+  const doneLs = G5.C.lessons.map((_,k)=>k+1).filter(ls=>G5.C.stories && G5.C.stories[ls] && G5.C.chars.filter(y=>y.ls===ls).every(y=>introAfter.has(y.c)));
+  R.storyDone ||= {};
+  const freshLs = doneLs.find(ls=>!R.storyDone[ls]);
+  const storyLs = freshLs || (n%3===0 && doneLs.length ? rnd(doneLs) : null);
+  if(storyLs){ it(null, 'u', 'story', 'story', {ls:storyLs}); it(null, 'u', 'comp', 'story', {ls:storyLs}); }
+  // 5. daily revision of last year's level
+  if(g.prev && prevShare){ const pv = p5prevItems(g.prev, prevShare); items.push(...pv); }
+  // 6. step 7: recall today's new characters on their own, no hints
+  news.forEach(x=>{ it(x.c, 'r', 'read', 'g7', {gstep:7, nohint:true, newc:true}); if(x.w) it(x.c, 'w', 'dict', 'g7', {gstep:7, nohint:true, newc:true}); });
+  if(!items.length){ const all = Object.keys(R.ch).filter(c=>R.ch[c].intro!==null); shuf(all).slice(0, N).forEach(c=>{ const ab = rnd(p5abs(G5.byC[c])); it(c, ab, p5game(c, ab, 'recall'), 'review'); }); }
+  news.forEach(x=>{ p5intro(x.c); p5chr(x.c).introD = d; });
+  const order = ['warm','g1','g2','g3','g4','g5','g6','review','prev','story','g7'];
+  // keep each new character's guided steps together, one character after the other
+  const gidx = c => news.findIndex(x=>x.c===c);
+  items.sort((a,b)=>{ const ra = order.indexOf(a.round), rb = order.indexOf(b.round);
+    const ga = a.round[0]==='g' && a.round!=='g7' ? 1 : 0, gb = b.round[0]==='g' && b.round!=='g7' ? 1 : 0;
+    if(ga && gb) return gidx(a.c) - gidx(b.c) || ra - rb; return (ga ? 1 : ra) - (gb ? 1 : rb); });
+  return {kind:'today', phase, n, day:d, items, i:0, t0:Date.now(), ms:0, year:true,
+          log:{ok:0, bad:0, hint:0, asked:0, first:0, newc:news.map(x=>x.c), up:{}, mast:{}, wrong:{}, fixed:{}, start:{}}};
+}
+function p5prevItems(pid, k){ // revision items from last year's programme, graded in that programme's own records
+  const keep = G5.pg, out = []; p5use(pid);
+  if(!G5.C){ p5use(keep); return out; }
+  const R = p5R(), due = p5dueList();
+  for(const x of due){ if(out.length>=k) break; out.push({c:x.c, ab:x.ab, g:p5game(x.c, x.ab, 'review'), round:'prev', pg:pid}); }
+  if(out.length<k){ // nothing due: bring in last year's characters that were never practised, a few a day
+    p5notIntro().slice(0, Math.min(3, k - out.length)).forEach(x=>{ p5intro(x.c); out.push({c:x.c, ab:'r', g:'learn', round:'prev', pg:pid, reteach:true}); out.push({c:x.c, ab:'r', g:rnd(['meaning','listen','read']), round:'prev', pg:pid}); });
+  }
+  if(out.length<k){ const all = Object.keys(R.ch).filter(c=>R.ch[c].intro!==null && p5stage(c)<4); shuf(all).slice(0, k - out.length).forEach(c=>{ const ab = rnd(p5abs(G5.byC[c])); out.push({c, ab, g:p5game(c, ab, 'review'), round:'prev', pg:pid}); }); }
+  p5persist(); p5use(keep); return out;
+}
 function p5start(kind, arg){
   const R = p5R();
+  if(R.d0==null && !G5.practice) R.d0 = p5day();
   if(kind==='today' && R.cur && R.cur.kind==='today'){ G5.sess = R.cur; return p5next(true); }
-  G5.sess = p5build(kind, arg);
+  G5.sess = PGc().mode==='year' && kind==='today' ? p5buildYear() : p5build(kind, arg);
+  G5.sess.pg = G5.pg;
   if(!G5.practice && kind==='today') R.cur = G5.sess;
   p5persist(); return p5next(true);
 }
 function p5next(first){
   const s = G5.sess; if(!first) s.i++;
   G5.fb = null; G5.q = null; F.heard = ''; G5.msg = '';
-  if(s.i>=s.items.length) return p5finish();
+  if(s.i>=s.items.length){ p5use(s.pg || G5.pg); return p5finish(); }
   const item = s.items[s.i];
+  p5use(item.pg || s.pg || G5.pg);
+  if(item.c && !G5.byC[item.c]){ s.items.splice(s.i,1); s.i--; return p5next(); }
   const ls = item.c ? G5.byC[item.c].ls : item.ls;
   return p5audio(ls).then(()=>{ G5.q = p5make(item); if(!G5.q){ s.items.splice(s.i,1); s.i--; return p5next(); } go('p5play'); });
 }
@@ -1588,14 +1722,15 @@ function p5others(c, n, filt){ // phrases from other characters of the same / ne
 }
 const p5blank = (t, c) => esc(t).replace(c, '<b class="gap">？</b>');
 function p5make(item){
-  const {c, ab, g} = item, x = c && G5.byC[c], Q = {item, g, ab, c, kind:'choice', hint:false};
+  const {c, ab, g} = item, x = c && G5.byC[c], Q = {item, g, ab, c, kind:'choice', hint:false, sd: c && G5.ST ? G5.ST[c] : null};
   const opts = (right, wrongs, key) => { const o = shuf([right, ...wrongs.slice(0,3)]); return {o, a: o.indexOf(right)}; };
-  if(g==='learn'){ const p = p5pickPh(c, 's') || p5pickPh(c); Q.kind = 'none'; Q.ph = p; return Q; }
+  if(g==='learn' || g==='guide'){ const p = p5pickPh(c, 's') || p5pickPh(c); Q.kind = 'none'; Q.ph = p; Q.step = item.step; Q.reteach = item.reteach; return Q; }
+  if(g==='story'){ const st = G5.C.stories && G5.C.stories[item.ls]; if(!st) return null; Q.kind = 'none'; Q.story = st; Q.ls = item.ls; return Q; }
   if(g==='comp'){
     const ls = item.ls, t = G5.C.paras[ls]; if(!t) return null;
     const gaps = [...t.matchAll(/\[(.+?)\]/g)].map(m=>m[1]);
     const gc = gaps.map(w=>{ const y = G5.C.chars.find(y=>y.ls===ls && y.ph.some(i=>G5.C.ph[i].t===w)); return y ? y.c : null; });
-    const extra = p5others(G5.C.chars.find(y=>y.ls===ls).c, 6, o=>!gaps.includes(o.p.t) && o.p.src==='P4').slice(0, 2).map(o=>o.p.t);
+    const extra = p5others(G5.C.chars.find(y=>y.ls===ls).c, 6, o=>!gaps.includes(o.p.t) && o.p.src==='P'+PGc().lv).slice(0, 2).map(o=>o.p.t);
     Object.assign(Q, {kind:'choice', text:t, gaps, gc, bank: shuf([...gaps, ...extra]), fill: gaps.map(()=>null)});
     return Q;
   }
@@ -1607,7 +1742,7 @@ function p5make(item){
     case 'meaning': { const w = shuf(G5.C.chars.filter(y=>y.c!==c && Math.abs(y.ls-x.ls)<=2 && y.def && y.def!==x.def)).slice(0,3).map(y=>y.def); Object.assign(Q, opts(x.def, w)); Q.prompt = '这个字是什么意思？'; Q.big = c; break; }
     case 'pic': { const pool = shuf(G5.C.ph.filter(o=>o.pic && o.t!==p.t && o.pic!==p.pic)); const w = []; for(const o of pool){ if(!w.includes(o.t)) w.push(o.t); if(w.length===3) break; } Object.assign(Q, opts(p.t, w)); Q.prompt = '哪个词语配这张图？'; Q.pic = p.pic; break; }
     case 'pmean': { const w = p5others(c, 8, o=>o.p.e && o.p.e!==p.e && noShare(o)).map(o=>o.p.e); Object.assign(Q, opts(p.e || x.def, [...new Set(w)])); Q.prompt = '这个词语是什么意思？'; Q.big = p.t; break; }
-    case 'fill': { const w = p5others(c, 3, o=>noShare(o) && o.p.src==='P4').map(o=>o.p.t); Object.assign(Q, opts(p.t, w)); Q.prompt = '选出最合适的词语'; Q.sent = esc(p.s).replace(esc(p.t), '<b class="gap">＿＿</b>'); Q.audio = null; break; }
+    case 'fill': { const w = p5others(c, 3, o=>noShare(o) && o.p.src==='P'+PGc().lv).map(o=>o.p.t); Object.assign(Q, opts(p.t, w)); Q.prompt = '选出最合适的词语'; Q.sent = esc(p.s).replace(esc(p.t), '<b class="gap">＿＿</b>'); Q.audio = null; break; }
     case 'contrast': case 'spot': {
       const confs = Object.entries(p5chr(c).conf).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
       const cand = [...new Set([...confs, ...(x.conf||[])])].filter(k=>k!==c).slice(0,3);
@@ -1652,6 +1787,7 @@ function p5answer(res, info){
   s.log.asked++;
   const snap = item.c ? JSON.stringify(p5R().ch[item.c]) : null;
   if(Q.g==='comp'){
+    if(item.round==='story' && !G5.practice){ (p5R().storyDone ||= {})[item.ls] ??= p5day(); }
     Q.gc.forEach((c, k)=>{ if(c) p5grade(c, 'u', Q.fill[k]===Q.gaps[k] ? 'ok' : 'bad', 'choice', {mist:'usage'}); });
   } else if(item.c && Q.kind!=='none' && !item.diag){
     const kind = Q.kind==='soft' ? 'soft' : Q.kind;
@@ -1709,7 +1845,7 @@ function p5finish(){
     if(R.hist.length>400) R.hist.shift();
     const m = G5.C.chars.filter(x=>p5mastered(x.c)).length;
     [[1,'第一课'],[10,'十课'],[25,'二十五课'],[50,'五十课'],[100,'百课']].forEach(([k,nm])=>{ if(R.ses>=k && !R.badges['ses'+k]) R.badges['ses'+k] = d; });
-    [[10,'m10'],[50,'m50'],[100,'m100'],[200,'m200'],[406,'m406']].forEach(([k,id])=>{ if(m>=k && !R.badges[id]) R.badges[id] = d; });
+    [[10,'m10'],[50,'m50'],[100,'m100'],[200,'m200'],[p5N(),'mall']].forEach(([k,id])=>{ if(m>=k && !R.badges[id]) R.badges[id] = d; });
     [[3,'st3'],[7,'st7'],[30,'st30']].forEach(([k,id])=>{ if(R.streak.n>=k && !R.badges[id]) R.badges[id] = d; });
     R.best = R.best||{}; R.best.acc = Math.max(R.best.acc||0, acc); R.best.mast = Math.max(R.best.mast||0, Object.keys(L.mast).length);
   }
@@ -1723,7 +1859,7 @@ function p5pad(Q){
   const el = $('p5pad'); if(!el || !window.HanziWriter) return;
   el.innerHTML = '';
   const size = Math.min(el.clientWidth || 320, 360);
-  const data = G5.ST[Q.c];
+  const data = Q.sd || G5.ST[Q.c]; if(!data || G5.q!==Q) return;
   const show = Q.g==='stroke' || Q.phase==='look';
   p5writer = HanziWriter.create(el, Q.c, {width:size, height:size, padding:14, showCharacter:false, showOutline:Q.g==='stroke', strokeColor:'#1b2240', outlineColor:'#d7dcf0', drawingColor:'#2346c8', drawingWidth:22, highlightColor:'#ffc83d', strokeAnimationSpeed:1.2, delayBetweenStrokes:180,
     charDataLoader:(ch, ok)=>ok(data)});
@@ -1734,7 +1870,7 @@ function p5pad(Q){
 function p5quiz(Q){
   if(!p5writer) return;
   Q.miss = 0; Q.hinted = false;
-  const n = (G5.ST[Q.c].strokes||[]).length;
+  const n = ((Q.sd || G5.ST[Q.c] || {}).strokes||[]).length;
   p5writer.quiz({leniency: Q.g==='stroke' ? 1.3 : 1.05, showHintAfterMisses: Q.g==='stroke' ? 1 : (Q.nohint ? false : 3), highlightOnComplete:true,
     onMistake: s=>{ Q.miss++; if(Q.g!=='stroke' && !Q.nohint && s.mistakesOnStroke>=3) Q.hinted = true; const m = $('p5wmsg'); if(m) m.textContent = Q.g==='stroke' ? '看提示，再试一次' : `第 ${s.strokeNum+1} 笔不对，再想一想`; },
     onCorrectStroke: s=>{ const m = $('p5wmsg'); if(m) m.textContent = `${s.strokeNum+1} / ${n}`; },
@@ -1746,32 +1882,40 @@ function p5quiz(Q){
 
 /* ---------- views ---------- */
 function p5wrap(html){ app.innerHTML = G5.C ? html : `<p class="hint">正在加载…</p>`; }
+function p5pick(){ const ids = p5kidPGs(S.kid); const id = ids.includes(S.game) ? S.game : ids[0]; if(id && (G5.pg!==id || !G5.C)) p5use(id); return id; }
 function vP5Home(){
-  header('华文百日闯关', true);
+  const id = p5pick(); if(!id) return go('games');
+  header(PGc().name, true);
   if(!G5.C){ app.innerHTML = '<p class="hint">正在加载生字和笔顺…</p>'; p5load().then(render, ()=>{ app.innerHTML = '<p class="hint">加载失败，请检查网络后再试。</p>'; }); return; }
-  const R = p5R(), d = p5day(), m = G5.C.chars.filter(x=>p5mastered(x.c)).length, intro = Object.values(R.ch).filter(r=>r.intro!==null).length;
+  const R = p5R(), d = p5day(), N = p5N(), m = G5.C.chars.filter(x=>p5mastered(x.c)).length, intro = Object.values(R.ch).filter(r=>r.intro!==null).length;
+  const yr = PGc().mode==='year', plan = yr ? p5yPlan(R) : null;
   const doneToday = R.hist.filter(h=>h.kind==='today' && h.d===d).length >= (R.set.perDay||1);
-  const n = R.ses + 1, due = p5dueList().length, boss = n%10===0 && n<=100;
-  const sub = R.cur ? `第 ${R.cur.n} 课 · 已做 ${R.cur.i} / ${R.cur.items.length} 题` : doneToday ? '今天的课完成了！明天再来。' : `第 ${n} 课 · ${boss ? '👾 '+P5PH.boss : P5PH[p5phase(n)]} · 约 ${R.set.min} 分钟`;
+  const n = R.ses + 1, due = p5dueList().length, boss = !yr && n%10===0 && n<=100;
+  const sub = R.cur ? `第 ${R.cur.n} 课 · 已做 ${R.cur.i} / ${R.cur.items.length} 题` : doneToday ? '今天的课完成了！明天再来。'
+    : yr ? `第 ${plan.wk} 周 · 第 ${n} 课 · ${intro < N ? `今天学 ${Math.min(plan.per, N-intro)} 个新字` : '复习和掌握挑战'} · 约 ${R.set.min||25} 分钟`
+    : `第 ${n} 课 · ${boss ? '👾 '+P5PH.boss : P5PH[p5phase(n)]} · 约 ${R.set.min} 分钟`;
+  const behind = yr && R.d0!=null ? plan.planned - intro : 0;
   app.innerHTML = `${G5.practice?'<div class="warn">练习模式：这次练习不会改变学习记录。</div>':''}
   ${fScoreHTML()}<p class="p5how">每题第一次就答对 +1 ⭐（同一个字每天算一次），全对的短文 +3 ⭐，做完一课 +5 ⭐，每连续 7 天再 +10 ⭐。10 颗星 = 1 个蛋 🥚</p>
   <div class="p5home">
     <section class="p5hero">
       ${p5mascot(doneToday ? 'happy' : 'wave')}
       <div><h2 class="fun">${doneToday ? '今天完成了，真棒！' : R.cur ? '继续今天的课' : '今天的课'}</h2><p>${sub}</p>
+      ${yr && behind > plan.per*2 ? `<p class="p5sub">比计划慢了 ${behind} 个字，接下来几天会多学一点点。</p>` : ''}
       ${doneToday ? '' : `<button class="big fun" data-p5="today">${R.cur ? '继续' : '开始'}</button>`}</div>
     </section>
     <div class="p5stats">
-      <div><b>${Math.min(R.ses,100)}</b><span>/ 100 课</span></div>
-      <div><b>${m}</b><span>/ 406 字已掌握</span></div>
+      ${yr ? `<div><b>${intro}</b><span>/ ${N} 字学过</span></div>` : `<div><b>${Math.min(R.ses,100)}</b><span>/ 100 课</span></div>`}
+      <div><b>${m}</b><span>/ ${N} 字已掌握</span></div>
       <div><b>🔥 ${R.streak.last>=d-1 ? R.streak.n : 0}</b><span>天连续</span></div>
       <div><b>${R.xp}</b><span>经验值</span></div>
     </div>
     <div class="p5btns">
       <button class="game" data-p5="review" ${intro?'':'disabled'}><div><b class="fun">复习挑战</b><span>${due} 个要复习的地方</span></div></button>
       <button class="game" data-p5="gym" ${intro?'':'disabled'}><div><b class="fun">错字训练营</b><span>练最难记的字</span></div></button>
-      <button class="game" data-p5="map"><div><b class="fun">闯关地图</b><span>100 课的旅程</span></div></button>
-      <button class="game" data-p5="coll"><div><b class="fun">我的生字</b><span>${intro} / 406 学过</span></div></button>
+      <button class="game" data-p5="map"><div><b class="fun">${yr?'学习路线':'闯关地图'}</b><span>${yr ? `${plan.endWk} 周学完新字` : '100 课的旅程'}</span></div></button>
+      <button class="game" data-p5="coll"><div><b class="fun">我的生字</b><span>${intro} / ${N} 学过</span></div></button>
+      ${yr && G5.C.stories ? `<button class="game" data-p5="stories"><div><b class="fun">小故事</b><span>${Object.keys(R.storyDone||{}).length} / ${Object.keys(G5.C.stories).length} 读过</span></div></button>` : ''}
       <button class="game" data-p5="parent"><div><b class="fun">家长中心</b><span>掌握情况、设置</span></div></button>
     </div>
   </div>`;
@@ -1800,12 +1944,40 @@ function vP5Play(){
   }
   if(fb){ const e = document.querySelector('.p5fb'); if(e && e.getBoundingClientRect().bottom > innerHeight) e.scrollIntoView({block:'end', behavior:'smooth'}); }
   if(Q.g==='listen' && !Q.played && !fb){ Q.played = true; setTimeout(()=>p5say(Q.audio), 250); }
-  if(Q.g==='learn' && !Q.played){ Q.played = true; setTimeout(()=>p5sayChar(Q.c), 250); }
+  if((Q.g==='learn' || (Q.g==='guide' && Q.step===1)) && !Q.played){ Q.played = true; setTimeout(()=>p5sayChar(Q.c), 250); }
+}
+
+const P5GS = {1:'听读音', 2:'看意思', 3:'拆部件', 4:'学词语', 5:'写一写', 6:'用一用', 7:'自己想起来'};
+const P5GT = {1:'第一步：听一听', 2:'第二步：看一看意思', 3:'第三步：拆一拆', 4:'第四步：学词语'};
+const P5GD = {1:'点大字听读音，跟着大声读三遍。', 2:'看看图和句子，想一想这个字在说什么。', 3:'这个字由哪些部件组成？每个部件有什么作用？', 4:'这些是常用的词语。点喇叭听一听，读一读。'};
+function p5hl(t, c){ return esc(t).split(esc(c)).join(`<b class="hl">${esc(c)}</b>`); }
+function p5guideLeft(Q, x, spk){
+  const p = Q.ph.p, c = x.c, parts = x.dec ? x.dec.slice(1) : [], et = x.et;
+  const pic = x.ph.map(i=>G5.C.ph[i]).find(y=>y.pic);
+  if(Q.step===1) return `<section class="paper p5learn"><div class="p5newtag">新字</div><button class="p5huge" data-p5char="${esc(c)}">${esc(c)}</button>
+    <p class="p5py lg">${esc(x.py)}</p><p><button class="say" data-p5char="${esc(c)}" aria-label="听">${IC.spk}</button></p></section>`;
+  if(Q.step===2) return `<section class="paper p5learn"><button class="p5huge sm" data-p5char="${esc(c)}">${esc(c)}</button><p class="p5py">${esc(x.py)} · ${esc(x.def||'')}</p>
+    ${pic ? `<div class="p5pic">${pic.pic}</div><p class="p5sub">${esc(pic.t)} · ${esc(pic.e||'')}</p>` : ''}
+    ${p.s ? `<p class="p5sent">${p5hl(p.s, c)} ${spk(p.s)}</p><p class="p5sub">${esc(p.t)}：${esc(p.e||'')}</p>` : `<p class="p5phr">${p5hl(p.t, c)} ${spk(p.t)}<br><small>${esc(p.e||'')}</small></p>`}</section>`;
+  if(Q.step===3) return `<section class="paper p5learn"><button class="p5huge sm" data-p5char="${esc(c)}">${esc(c)}</button>
+    ${parts.length ? `<p class="p5parts lg">${parts.map(esc).join(' ＋ ')}</p><p class="p5sub">结构 ${esc(x.dec[0])}</p>` : ''}
+    ${et && et.type==='pictophonetic' && et.semantic && et.phonetic ? `<p class="p5why">形声字：<b>${esc(et.semantic)}</b> 表示意思${et.hint?`（${esc(et.hint)}）`:''}，<b>${esc(et.phonetic)}</b> 表示读音。</p>` : ''}
+    ${x.rad ? `<p class="p5sub">部首：${esc(x.rad)}</p>` : ''}</section>`;
+  return `<section class="paper p5learn"><button class="p5huge sm" data-p5char="${esc(c)}">${esc(c)}</button><div class="p5phlist">${x.ph.map(i=>G5.C.ph[i]).map(y=>`<p>${p5hl(y.t, c)} ${spk(y.t)}<br><small>${esc(y.P)} · ${esc(y.e||'')}</small></p>`).join('')}</div></section>`;
+}
+function p5storySents(st){ return (st.s.match(/[^。！？]+[。！？”]*/g)||[]); }
+function p5storyLeft(Q, spk){
+  const st = Q.story, sents = p5storySents(st);
+  return `<section class="paper p5story"><div class="p5spic">${st.pic||''}</div><h3>${esc(st.t)}</h3>
+    <p>${sents.map(t=>{ const plain = t.replace(/[\[\]]/g,''); return `<span class="p5ss" data-p5say="${esc(plain)}">${esc(t).replace(/\[(.+?)\]/g,'<b class="hl">$1</b>')}</span>`; }).join('')}</p>
+    ${G5.en ? `<p class="p5en">${esc(st.e||'')}</p>` : ''}</section>`;
 }
 function p5left(Q){
   const x = Q.c && G5.byC[Q.c];
   const spk = t => `<button class="say" data-p5say="${esc(t)}" aria-label="听">${IC.spk}</button>`;
   switch(Q.g){
+    case 'guide': return p5guideLeft(Q, x, spk);
+    case 'story': return p5storyLeft(Q, spk);
     case 'learn': { const p = Q.ph.p, parts = x.dec ? x.dec.slice(1) : [], et = x.et;
       return `<section class="paper p5learn"><div class="p5newtag">新字</div><button class="p5huge" data-p5char="${esc(x.c)}">${esc(x.c)}</button>
         <p class="p5py">${esc(x.py)} · ${esc(x.def)}</p>
@@ -1840,7 +2012,12 @@ function p5layout(Q){
 }
 function p5right(Q){
   const fb = G5.fb, dis = fb ? ' disabled' : '';
-  const head = `<section class="qcard"><div class="qhead"><h2>${esc(Q.prompt||'')}</h2></div>`;
+  const gs = Q.item.gstep || Q.step, stepTag = gs ? `<p class="p5step">第 ${gs} 步 / 7 · ${P5GS[gs]}</p>` : Q.item.round==='prev' ? `<p class="p5step prev">${P5LVN[PGc().lv]}年级复习</p>` : '';
+  const head = `<section class="qcard">${stepTag}<div class="qhead"><h2>${esc(Q.prompt||'')}</h2></div>`;
+  if(Q.g==='guide') return `<section class="qcard">${stepTag}<h2>${P5GT[Q.step]}</h2><p class="p5sub">${P5GD[Q.step]}</p><div class="xrow"><button class="big fun" data-p5="learned">下一步</button></div></section>`;
+  if(Q.g==='story') return `<section class="qcard"><p class="p5step">小故事</p><h2>读一读《${esc(Q.story.t)}》</h2><p class="p5sub">点每一句话可以听。黄色的是这一课的词语。</p>
+    <div class="xrow"><button class="tb" data-p5="storyall">🔊 听全文</button><button class="tb${G5.en?' on':''}" data-p5="en">English</button></div><div class="xrow"><button class="big fun" data-p5="learned">读完了</button></div></section>`;
+  if(Q.g==='learn' && Q.reteach) return `<section class="qcard">${stepTag}<h2>再认识一次</h2><p class="p5sub">这个字有点忘了。看一看、听一听，再想想它的词语。</p><div class="xrow"><button class="big fun" data-p5="learned">我想起来了</button></div></section>`;
   if(Q.g==='learn') return `<section class="qcard"><h2>认识新朋友</h2><p class="p5sub">点大字听读音，读一读词语和句子。</p><div class="xrow"><button class="big fun" data-p5="learned">我记住了</button></div></section>`;
   if(Q.o) return `${head}<div class="opts">${Q.o.map((o,k)=>`<div class="opt"><button class="ans${fb ? (k===Q.a?' good':(fb.info.pick===k?' bad':'')) : ''}" data-p5a="${k}"${dis}><span class="L">${'ABCD'[k]}</span><span${/^[\u3400-\u9fff]/.test(o)?' class="zh"':''}>${esc(o)}</span></button></div>`).join('')}</div></section>`;
   if(Q.g==='comp') return `${head}<div class="p5tiles">${Q.bank.map((w,k)=>`<button class="p5tile${Q.fill.includes(w)?' used':''}" data-p5bank="${k}"${dis}>${esc(w)}</button>`).join('')}</div>
@@ -1901,20 +2078,36 @@ function vP5Sum(){
       <div><b>${Object.keys(L.mast).length}</b><span>新掌握</span></div>
       <div><b>${fixed} / ${wrong}</b><span>改正的错误</span></div>
     </div>
-    <p>${s.kind==='today' ? `100 课的旅程：${Math.min(R.ses,100)} / 100　·　` : ''}已掌握 ${m} / 406 字　·　第一次就答对 ${s.sum.acc}%</p>
+    <p>${s.kind==='today' ? (PGc().mode==='year' ? `已学 ${Object.values(R.ch).filter(r=>r.intro!==null).length} / ${p5N()} 字　·　` : `100 课的旅程：${Math.min(R.ses,100)} / 100　·　`) : ''}已掌握 ${m} / ${p5N()} 字　·　第一次就答对 ${s.sum.acc}%</p>
     ${(s.sum.stars + s.sum.gain) ? `<p class="p5gain">这一课得到 <b>${s.sum.stars + s.sum.gain}</b> 颗星 ⭐（答题 ${s.sum.gain} + 完成奖励 ${s.sum.stars}）${s.egg ? `，还有 <b>${s.egg}</b> 个蛋 🥚！` : ''}</p>`:''}${fScoreHTML()}
     ${L.newc.length ? `<p class="p5chips">${L.newc.map(c=>`<span>${esc(c)}</span>`).join('')}</p>`:''}
     <div class="row"><button class="big fun" data-p5="home">回到首页</button>${s.egg?`<button class="big fun" data-f="eggs">🥚 去开蛋</button>`:''}</div></section>`;
 }
 function vP5Map(){
-  header('闯关地图', true);
   if(!G5.C) return go('p5home');
+  if(PGc().mode==='year') return vP5YMap();
+  header('闯关地图', true);
   const R = p5R(), n = R.ses;
   const cells = Array.from({length:100}, (_,k)=>{ const i = k+1, boss = i%10===0, done = i<=n, cur = i===n+1;
     const mile = {25:'🌟',50:'🏅',75:'🎖️',100:'🏆'}[i];
     return `<div class="p5stop${done?' done':''}${cur?' cur':''}${boss?' boss':''}" title="${P5PH[boss?'boss':p5phase(i)]}">${boss ? '👾' : mile || i}</div>`; });
   const rows = []; for(let r=0;r<10;r++){ const row = cells.slice(r*10, r*10+10); rows.push(`<div class="p5row">${(r%2? row.reverse() : row).join('')}</div>`); }
   app.innerHTML = `<p class="hint">第 1–2 课摸底，3–70 课学新字，71–90 课巩固，91–100 课掌握挑战。每 10 课有一个大怪兽。</p><section class="paper p5map">${rows.join('')}</section>`;
+}
+function vP5YMap(){
+  header('学习路线', true);
+  const R = p5R(), plan = p5yPlan(R), N = p5N(), weeks = plan.endWk + 6;
+  const byW = {}; Object.entries(R.ch).forEach(([c,r])=>{ if(r.introD!=null && R.d0!=null){ const w = Math.floor((r.introD - R.d0)/7) + 1; (byW[w] ||= []).push(c); } });
+  const cells = Array.from({length:weeks}, (_,k)=>{ const w = k+1, got = (byW[w]||[]).length, cur = R.d0!=null && w===plan.wk, past = R.d0!=null && w<plan.wk, cons = w>plan.endWk;
+    return `<div class="p5week${past?' done':''}${cur?' cur':''}${cons?' cons':''}"><b>第 ${w} 周</b><span>${cons ? '巩固' : got ? `学了 ${got} 字` : `${plan.per*6} 字`}</span></div>`; });
+  app.innerHTML = `<p class="hint">每星期 6 天，每天 ${plan.per} 个新字，第 ${plan.endWk} 周学完全部 ${N} 个字；之后几周巩固，确认真的记住了。</p><section class="paper p5wmap">${cells.join('')}</section>`;
+}
+function vP5Stories(){
+  header('小故事', true);
+  if(!G5.C) return go('p5home');
+  const R = p5R(), intro = new Set(Object.keys(R.ch).filter(c=>R.ch[c].intro!==null));
+  app.innerHTML = `<p class="hint">学完一课的生字，就可以读那一课的小故事。</p><div class="p5slist">${Object.entries(G5.C.stories).map(([ls, st])=>{ const open = G5.C.chars.filter(y=>y.ls===+ls).every(y=>intro.has(y.c));
+    return `<button class="game" data-p5story="${ls}" ${open?'':'disabled'}><div><b class="fun">${st.pic||''} ${esc(st.t)}</b><span>${esc(G5.C.lessons[ls-1])}${(R.storyDone||{})[ls] ? ' · 读过 ✓' : open ? '' : ' · 还没学完'}</span></div></button>`; }).join('')}</div>`;
 }
 function vP5Coll(){
   header('我的生字', true);
@@ -1934,6 +2127,11 @@ function p5cellPop(c){
 }
 
 /* ---------- parent dashboard ---------- */
+function p5prevSummary(pid){ // last year's level, revised a little every day
+  const keep = G5.pg; p5use(pid); if(!G5.C){ p5use(keep); return ''; }
+  const R = p5R(), X = G5.C.chars, intro = X.filter(x=>R.ch[x.c] && R.ch[x.c].intro!==null).length, m = X.filter(x=>p5mastered(x.c)).length, due = p5dueList().length;
+  const out = `<h3>${P5LVN[PG[pid].lv]}年级复习（每天一部分）</h3><p>${P5LVN[PG[pid].lv]}年级 ${X.length} 个字：练过 ${intro} 个，掌握 ${m} 个，今天要复习 ${due} 个地方。这部分记录和「${PG[pid].name}」是同一份。</p>`;
+  p5use(keep); return out; }
 function vP5Parent(){
   header('家长中心', true);
   if(!G5.C) return go('p5home');
@@ -1944,8 +2142,8 @@ function vP5Parent(){
   const cnt = k => X.filter(x=>R.ch[x.c] && R.ch[x.c].a[k] && R.ch[x.c].a[k].st===4).length;
   const intro = X.filter(x=>R.ch[x.c] && R.ch[x.c].intro!==null);
   const m = X.filter(x=>p5mastered(x.c)).length;
-  const P4ids = G5.C.ph.map((p,i)=>[p,i]).filter(([p])=>p.src==='P4');
-  const seen = P4ids.filter(([,i])=>R.ph[i]).length, tested = P4ids.filter(([,i])=>R.ph[i] && (R.ph[i].ok+R.ph[i].bad)>0).length, phOk = P4ids.filter(([,i])=>R.ph[i] && R.ph[i].ok>0).length;
+  const P4ids = G5.C.ph.map((p,i)=>[p,i]).filter(([p])=>p.src==='P'+PGc().lv);
+  const phM = P4ids.filter(([,i])=>R.ph[i] && R.ph[i].m).length, seen = P4ids.filter(([,i])=>R.ph[i]).length, tested = P4ids.filter(([,i])=>R.ph[i] && (R.ph[i].ok+R.ph[i].bad)>0).length, phOk = P4ids.filter(([,i])=>R.ph[i] && R.ph[i].ok>0).length;
   const st = (x,k) => R.ch[x.c] && R.ch[x.c].a[k] ? R.ch[x.c].a[k].st : 0;
   const readNoWrite = intro.filter(x=>x.w && st(x,'r')>=2 && st(x,'w')<st(x,'r') && st(x,'w')<=2);
   const readNoUse = intro.filter(x=>st(x,'r')>=2 && st(x,'u')<st(x,'r') && st(x,'u')<=2);
@@ -1953,12 +2151,13 @@ function vP5Parent(){
   const bar = (lab, ab) => { const {n, tot} = dist(ab); return `<div class="p5dist"><b>${lab}</b><div class="p5sbar">${n.map((v,k)=>v?`<i class="g${k}" style="flex:${v}" title="${P5ST[k]} ${v}">${v>=tot*0.06?v:''}</i>`:'').join('')}</div><span>${n[4]} / ${tot}</span></div>`; };
   const forget = intro.filter(x=>Object.values(R.ch[x.c].a).some(a=>a.lapse>=1 || a.bad>=3)).sort((a,b)=>Object.values(R.ch[b.c].a).reduce((s,q)=>s+q.bad+q.lapse*2,0)-Object.values(R.ch[a.c].a).reduce((s,q)=>s+q.bad+q.lapse*2,0));
   const confs = []; intro.forEach(x=>Object.entries(R.ch[x.c].conf).forEach(([o,n])=>confs.push([x.c,o,n]))); confs.sort((a,b)=>b[2]-a[2]);
-  const expected = R.ses<=2 ? 0 : Math.min(406, Math.round((R.ses-2)/68*406));
+  const N = p5N(), yr = PGc().mode==='year', plan = yr ? p5yPlan(R) : null;
+  const expected = yr ? (R.d0==null ? 0 : plan.planned) : R.ses<=2 ? 0 : Math.min(N, Math.round((R.ses-2)/68*N));
   const pace = intro.length - expected;
   const ret = k => R.ret[k][1] ? `${Math.round(R.ret[k][0]/R.ret[k][1]*100)}%（${R.ret[k][1]} 次）` : '还没有';
   const recent = R.hist.filter(h=>h.kind==='today').slice(-5);
   const recAcc = recent.length ? Math.round(recent.reduce((s,h)=>s+h.acc,0)/recent.length) : null;
-  const notMast = 406 - m;
+  const notMast = N - m;
   const perSes = R.ses>4 ? (m / R.ses) : null;
   const estLeft = perSes ? Math.ceil(notMast / Math.max(0.5, perSes)) : null;
   const list = (arr, f) => arr.length ? arr.slice(0, 60).map(f).join('') + (arr.length>60?` <small>…共 ${arr.length} 个</small>`:'') : '<small>暂时没有</small>';
@@ -1968,23 +2167,45 @@ function vP5Parent(){
   const recs = [];
   if(readNoWrite.length>5) recs.push(`写字比认字弱：有 ${readNoWrite.length} 个识写字会读但还不会写。错字训练营和听写会优先练这些。`);
   if(confs.length) recs.push(`常混淆：${confs.slice(0,3).map(([a,b])=>a+'／'+b).join('、')}。对比题会自动出现。`);
-  if(pace<-20) recs.push(`进度比计划慢 ${-pace} 个字。可以在设置里把难度调到「快」，或者每天多做一课。`);
+  if(!yr && pace<-20) recs.push(`进度比计划慢 ${-pace} 个字。可以在设置里把难度调到「快」，或者每天多做一课。`);
+  let yinfo = '';
+  if(yr){
+    const days = R.d0==null ? 0 : p5day() - R.d0 + 1, studied = new Set(R.hist.filter(h=>h.kind==='today').map(h=>h.d)).size;
+    const rate = studied ? intro.length / studied : plan.per, left = N - intro.length, wkNeed = rate ? Math.ceil(left / rate / 6) : null;
+    const projWk = R.d0==null ? plan.endWk : plan.wk + (wkNeed||0);
+    const sts = {new:0, fresh:0, forgot:0, strong:0, mast:0}; X.forEach(x=>sts[p5state(x.c)]++);
+    const forgotL = X.filter(x=>p5state(x.c)==='forgot');
+    if(pace < -plan.per*3) recs.push(`比计划慢了 ${-pace} 个字（照现在的速度，第 ${projWk} 周才学完，计划是第 ${plan.endWk} 周）。可以把「每天新字」调到 3 个，或者让每天可以做 2 课。`);
+    else if(R.d0!=null && pace >= 0) recs.push(`进度按计划：预计第 ${Math.min(projWk, plan.endWk)} 周学完全部新字。`);
+    if(sts.forgot > Math.max(8, intro.length*0.15)) recs.push(`有 ${sts.forgot} 个字学过又忘了，比例偏高。建议先把「每天新字」调到 1 个，多做复习挑战，等忘记的字少了再加快。`);
+    if(recAcc!==null && recAcc>=92 && pace>=0) recs.push('最近答对率很高，学得很稳，可以考虑把每天新字调到 3 个。');
+    yinfo = `<section class="paper"><h3>学习计划（课程进度）</h3>
+      <p>开始日期：${R.d0==null ? '还没开始' : p5date(R.d0)}　·　现在是第 ${R.d0==null ? 1 : plan.wk} 周（共 ${plan.endWk} 周学新字）　·　已上 ${studied} 天课</p>
+      <div class="p5dist"><b>计划</b><div class="p5sbar"><i class="g2" style="flex:${expected}">${expected}</i><i class="g0" style="flex:${N-expected}"></i></div><span>${expected} / ${N}</span></div>
+      <div class="p5dist"><b>实际</b><div class="p5sbar"><i class="g3" style="flex:${intro.length}">${intro.length}</i><i class="g0" style="flex:${N-intro.length}"></i></div><span>${intro.length} / ${N}</span></div>
+      <p>${R.d0==null ? '' : pace >= 0 ? `✅ 没有落后（多了 ${pace} 个字）。` : `⚠️ 落后 ${-pace} 个字。系统会每天多教一两个字追上来。`}　照现在的速度，预计第 ${projWk} 周学完。</p>
+      <h3>每个字的学习状态（真正掌握 ≠ 学过）</h3>
+      <div class="p5stats wide">${Object.entries(sts).map(([k,v])=>`<div><b>${v}</b><span>${P5STATE[k]}</span></div>`).join('')}</div>
+      <p class="p5sub">全新＝还没教；新学＝刚教过，还在练；忘记了＝曾经会，最近答错；牢固＝在不同的日子都自己答对；掌握＝第一次答对的 7 天以后，还能不靠提示自己答对。</p>
+      ${forgotL.length ? `<h3>忘记了的字（${forgotL.length}）</h3><p class="p5chips">${forgotL.slice(0,60).map(x=>`<span>${esc(x.c)}</span>`).join('')}</p>` : ''}
+      ${PGc().prev ? p5prevSummary(PGc().prev) : ''}</section>`;
+  }
   if(R.ret.d7[1]>=5 && R.ret.d7[0]/R.ret.d7[1]<0.7) recs.push('一星期后的记忆率不到 70%，建议多做复习挑战。');
-  if(!recs.length) recs.push(R.ses ? '保持每天一课。复习会按时间自动安排。' : '先完成两课摸底测验，系统才知道从哪里开始。');
+  if(!recs.length) recs.push(R.ses ? '保持每天一课。复习会按时间自动安排。' : yr ? '每天一课，每课大约 25 分钟。' : '先完成两课摸底测验，系统才知道从哪里开始。');
   const set = R.set;
-  app.innerHTML = `<div class="p5parent">
+  app.innerHTML = `<div class="p5parent">${yinfo ? '' : ''}
   <section class="paper"><h3>总览</h3><div class="p5stats wide">
-    <div><b>${m}</b><span>/ 406 字完全掌握</span></div>
-    <div><b>${cnt('r')}</b><span>/ 406 认（会读）</span></div>
-    <div><b>${cnt('w')}</b><span>/ 161 写</span></div>
-    <div><b>${cnt('u')}</b><span>/ 406 用（会用词语）</span></div>
-    <div><b>${seen}</b><span>/ 1,228 词语见过</span></div>
-    <div><b>${phOk}</b><span>/ 1,228 词语答对过</span></div>
+    <div><b>${m}</b><span>/ ${N} 字完全掌握</span></div>
+    <div><b>${cnt('r')}</b><span>/ ${N} 认（会读）</span></div>
+    <div><b>${cnt('w')}</b><span>/ ${X.filter(x=>x.w).length} 写</span></div>
+    <div><b>${cnt('u')}</b><span>/ ${N} 用（会用词语）</span></div>
+    <div><b>${seen}</b><span>/ ${P4ids.length} 词语见过</span></div>
+    <div><b>${phOk}</b><span>/ ${P4ids.length} 词语答对过</span></div>
     <div><b>${R.ses}</b><span>课完成</span></div>
-    <div><b>${intro.length}</b><span>/ 406 字已学</span></div></div>
+    <div><b>${intro.length}</b><span>/ ${N} 字已学</span></div><div><b>${phM}</b><span>/ ${P4ids.length} 词语已掌握</span></div></div>
     <p>进度：${R.ses<=2 ? '摸底阶段' : pace>=0 ? `按计划（多了 ${pace} 个字）` : `比计划慢 ${-pace} 个字`}。${estLeft ? `按目前速度，大约还要 ${estLeft} 课才能全部掌握${estLeft > 100 - R.ses ? '，会超过 100 课' : ''}。` : ''}
     最近 5 课第一次答对率：${recAcc===null ? '还没有' : recAcc+'%'}。长期记忆：7 天后 ${ret('d7')}，14 天后 ${ret('d14')}，28 天后 ${ret('d28')}。</p>
-    <p><b>建议：</b>${recs.join(' ')}</p></section>
+    <p><b>建议：</b>${recs.join(' ')}</p></section>${yinfo}
   <section class="paper"><h3>掌握程度分布</h3>${bar('认','r')}${bar('写','w')}${bar('用','u')}
     <p class="p5legend">${P5ST.map((t,k)=>`<span><i class="g${k}"></i>${k?t:"还没学"}</span>`).join('')}</p>
     <p class="p5sub">「掌握」要在第一次答对后至少 7 天，不看提示自己答对，才算数。用提示答对的不算掌握。</p>
@@ -1997,8 +2218,8 @@ function vP5Parent(){
   <section class="paper"><h3>学习记录</h3><table class="p5tab"><tr><th>课</th><th>日期</th><th>类型</th><th>分钟</th><th>题</th><th>答对率</th><th>新字</th><th>新掌握</th></tr>
     ${R.hist.slice(-30).reverse().map(h=>`<tr><td>${h.n||'—'}</td><td>${p5date(h.d)}</td><td>${P5PH[h.phase]||h.kind}</td><td>${h.min}</td><td>${h.q}</td><td>${h.acc}%</td><td>${h.newc}</td><td>${h.mast}</td></tr>`).join('') || '<tr><td colspan="8">还没有记录</td></tr>'}</table></section>
   <section class="paper"><h3>设置</h3>
-    <p>每课时间：${[15,20,25].map(v=>`<button class="p5chip${set.min===v?' on':''}" data-p5set="min" data-v="${v}">${v} 分钟</button>`).join('')}</p>
-    <p>新字速度：${['慢（4 个）','标准（6 个）','快（8 个）'].map((t,k)=>`<button class="p5chip${(set.diff??1)===k?' on':''}" data-p5set="diff" data-v="${k}">${t}</button>`).join('')}</p>
+    <p>每课时间：${(yr?[20,25,30]:[15,20,25]).map(v=>`<button class="p5chip${set.min===v?' on':''}" data-p5set="min" data-v="${v}">${v} 分钟</button>`).join('')}</p>
+    <p>${yr ? `每天新字：${[1,2,3].map(v=>`<button class="p5chip${(set.newPer||2)===v?' on':''}" data-p5set="newPer" data-v="${v}">${v} 个${v===2?'（计划）':''}</button>`).join('')}` : `新字速度：${['慢（4 个）','标准（6 个）','快（8 个）'].map((t,k)=>`<button class="p5chip${(set.diff??1)===k?' on':''}" data-p5set="diff" data-v="${k}">${t}</button>`).join('')}`}</p>
     <p>每天可以做：${[1,2].map(v=>`<button class="p5chip${(set.perDay||1)===v?' on':''}" data-p5set="perDay" data-v="${v}">${v} 课</button>`).join('')}</p>
     <p>重点复习的课（可多选）：<br>${G5.C.lessons.map((nm,k)=>`<button class="p5chip${(set.focus||[]).includes(k+1)?' on':''}" data-p5set="focus" data-v="${k+1}">${esc(nm.replace('第','').replace('课',''))}</button>`).join('')}</p>
     <p>重点复习的字：<input id="p5fchars" value="${esc(set.fchars||'')}" placeholder="例如 握睁清" maxlength="60"> <button class="tb" data-p5="fchars">保存</button></p>
@@ -2014,6 +2235,7 @@ function p5click(t){
   if(d.p5say){ return p5say(d.p5say); }
   if(d.p5char){ return p5sayChar(d.p5char); }
   if(d.p5cell){ return p5cellPop(d.p5cell); }
+  if(d.p5story){ p5leave(); return p5start('story', +d.p5story); }
   if(d.p5single){ $('p5modal').hidden = true; return p5start('single', d.p5single); }
   if(d.p5a!==undefined){ if(G5.fb) return; const k = +d.p5a; const right = k===Q.a; let conf = null; if(!right){ if(Q.g==='contrast') conf = Q.o[k]; if(Q.g==='spot') conf = Q.oc.find(o=>Q.ph.p.t.replace(Q.c, o)===Q.o[k]) || null; }
     return p5answer(right ? 'ok' : 'bad', {pick:k, conf, mist: {listen:'sound',meaning:'meaning',pic:'meaning',pmean:'meaning',fill:'usage',contrast:'lookalike',spot:'lookalike',missing:'component'}[Q.g]}); }
@@ -2030,10 +2252,13 @@ function p5click(t){
     case 'closepop': $('p5modal').hidden = true; return;
     case 'map': return go('p5map');
     case 'coll': return go('p5coll');
+    case 'stories': return go('p5stories');
     case 'parent': return go('p5parent');
     case 'home': p5leave(); G5.sess = null; return go('p5home');
     case 'next': p5leave(); return p5next();
-    case 'learned': p5chr(Q.c); p5persist(); return p5next();
+    case 'learned': if(Q.g==='story'){ if(!G5.practice){ const R = p5R(); (R.storyDone ||= {})[Q.ls] = p5day(); } } else if(Q.c) p5chr(Q.c); p5persist(); return p5next();
+    case 'en': G5.en = !G5.en; return render();
+    case 'storyall': { const ss = p5storySents(Q.story).map(t=>t.replace(/[\[\]]/g,'')); let k = 0; const nx = () => { if(k<ss.length && S.view==='p5play' && G5.q===Q) p5say(ss[k++], nx); }; nx(); return; }
     case 'pause': p5leave(); if(G5.sess && G5.sess.kind==='today'){ G5.sess.ms += Date.now() - G5.sess.t0; G5.sess.t0 = Date.now(); p5persist(); } G5.sess = G5.sess && G5.sess.kind==='today' ? null : G5.sess; return go('p5home');
     case 'dunno': fStopListen(); return p5answer('bad', {mist:'forgot'});
     case 'override': return p5override();
@@ -2050,16 +2275,16 @@ function p5click(t){
       return p5answer(built===want ? 'ok' : 'bad', {mist: Q.g==='sbuild' ? 'order' : 'usage'}); }
     case 'gate': { const v = +($('p5gate').value||0); if(v===G5.gans){ G5.gate = true; return render(); } $('p5gmsg').textContent = '不对哦。'; return; }
     case 'fchars': p5R().set.fchars = $('p5fchars').value.trim(); p5persist(); toast('已保存'); return;
-    case 'practice': G5.practice = !G5.practice; if(G5.practice) G5.PR = JSON.parse(JSON.stringify(P5ALL[S.kid] || p5new())); return render();
-    case 'export': { const txt = JSON.stringify({app:'hwly-p4', kid:S.kid, at:new Date().toISOString(), data:P5ALL[S.kid] || p5new()}); $('p5io').value = txt; $('p5io').select();
-      try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'})); a.download = 'huawen-p4-'+S.kid+'-'+p5date(p5day())+'.json'; a.click(); } catch(e) {}
+    case 'practice': G5.practice = !G5.practice; G5.PR = {}; return render();
+    case 'export': { const txt = JSON.stringify({app:PGc().key, kid:S.kid, at:new Date().toISOString(), data:p5store(G5.pg)[S.kid] || p5new()}); $('p5io').value = txt; $('p5io').select();
+      try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'})); a.download = 'huawen-'+G5.pg+'-'+S.kid+'-'+p5date(p5day())+'.json'; a.click(); } catch(e) {}
       try { navigator.clipboard && navigator.clipboard.writeText(txt); } catch(e) {}
       return toast('进度已导出（也复制到了剪贴板）。'); }
-    case 'import': { try { const o = JSON.parse($('p5io').value); if(o.app!=='hwly-p4' || !o.data || !o.data.ch) throw 0; if(!G5.impArm || Date.now() - G5.impArm > 6000){ G5.impArm = Date.now(); return toast('再点一次「恢复进度」就会换成这份进度（现在的进度会被覆盖）。'); } G5.impArm = 0; P5ALL[S.kid] = o.data; G5.practice = false; p5persist(); toast('进度已恢复。'); return render(); } catch(e) { return toast('看不懂这段进度，请贴上完整的导出内容。'); } }
+    case 'import': { try { const o = JSON.parse($('p5io').value); if(o.app!==PGc().key || !o.data || !o.data.ch) throw 0; if(!G5.impArm || Date.now() - G5.impArm > 6000){ G5.impArm = Date.now(); return toast('再点一次「恢复进度」就会换成这份进度（现在的进度会被覆盖）。'); } G5.impArm = 0; p5store(G5.pg)[S.kid] = o.data; G5.practice = false; p5persist(); toast('进度已恢复。'); return render(); } catch(e) { return toast('看不懂这段进度，请贴上完整的导出内容。'); } }
   }
 }
-window.__p5 = {go: v => go(v), G5, p5R, p5day, p5answer, p5start, p5next, p5build, p5mastered, p5stage, get sess(){ return G5.sess; }};
-const VIEWS = {p5home:vP5Home, p5play:vP5Play, p5sum:vP5Sum, p5map:vP5Map, p5coll:vP5Coll, p5parent:vP5Parent, profiles:vProfiles, addkid:vAddKid, games:vGames, stories:vStories, read:vRead, quiz:vQuiz, finish:vFinish, tcats:vTCats, titems:vTItems, tplay:vTPlay, tfinish:vTFinish, xcats:vXCats, xitems:vXItems, xplay:vXPlay, fhome:vFHome, fcard:vFCard, feggs:vFEggs, fcoll:vFColl, ftrade:vFTrade, ftest:vFTest};
+window.__p5 = {go: v => go(v), p5use, p5yPlan, p5state, p5store, PG, G5, p5R, p5day, p5answer, p5start, p5next, p5build, p5mastered, p5stage, get sess(){ return G5.sess; }};
+const VIEWS = {p5home:vP5Home, p5play:vP5Play, p5sum:vP5Sum, p5map:vP5Map, p5coll:vP5Coll, p5stories:vP5Stories, p5parent:vP5Parent, profiles:vProfiles, addkid:vAddKid, games:vGames, stories:vStories, read:vRead, quiz:vQuiz, finish:vFinish, tcats:vTCats, titems:vTItems, tplay:vTPlay, tfinish:vTFinish, xcats:vXCats, xitems:vXItems, xplay:vXPlay, fhome:vFHome, fcard:vFCard, feggs:vFEggs, fcoll:vFColl, ftrade:vFTrade, ftest:vFTest};
 
 function render(){ (VIEWS[S.view]||vProfiles)(); }
 function go(v){ $('pop').classList.remove('show'); S.view = v; render(); scrollTo(0,0); }
