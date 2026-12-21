@@ -426,6 +426,10 @@ i.s1,.p5key.s1{background:#ffe7a3}i.s2,.p5key.s2{background:#ffc98a}i.s3,.p5key.
 .p5chip{display:inline-block;margin:4px 6px 4px 0;padding:8px 16px;border-radius:20px;background:#eef1fb;color:#24305e;font-size:17px;border:2px solid #d5dbf0}
 .p5chip.on{background:var(--sun);border-color:#e0a800;color:#1b2240;font-weight:700}
 .p5parent .tb{margin:4px 6px 4px 0}
+.p5how{color:#dfe6ff;font-size:15px;margin:-6px 0 14px}
+.p5gain{font-size:22px}
+.p5sum .fscore{justify-content:center;color:var(--ink);margin-top:10px}
+.p5sum .fscore .fcol{color:var(--ink);background:#eef1fb}
 </style>
 </head>
 <body>
@@ -1661,6 +1665,10 @@ function p5answer(res, info){
     if(s.log) res==='ok' ? s.log.ok++ : s.log.bad++;
   }
   if(res==='ok' && !item.retry) s.log.first++;
+  if(!G5.practice && res==='ok' && !item.retry && !info.adult && (item.c ? Q.kind!=='none' : Q.g==='comp')){
+    const ks = kidSave(S.kid), dk = dayKeys(ks), key = 'P5|' + (item.c ? item.c + item.ab : 'comp' + s.n);
+    if(!dk[key]){ dk[key] = 1; const n = item.c ? 1 : 3, e = addPts(ks, n); s.gain = (s.gain||0) + n; s.egg = (s.egg||0) + e; persist(); if(e) toast('🥚 得到一个蛋！做完这一课就可以去开蛋。'); else info.star = n; }
+  }
   if(res==='ok' && item.retry && s.log.wrong[item.c+item.ab]) s.log.fixed[item.c+item.ab] = 1;
   if(res==='bad' && item.c && Q.kind!=='none' && !item.diag){
     s.log.wrong[item.c+item.ab] = 1;
@@ -1691,7 +1699,7 @@ function p5finish(){
     if(s.phase==='diag') R.diag++;
     if(R.streak.last===d-1) R.streak.n++; else if(R.streak.last!==d) R.streak.n = 1;
     R.streak.last = d; R.streak.best = Math.max(R.streak.best||0, R.streak.n);
-    const ks = kidSave(S.kid); const e = addPts(ks, 5); persist(); stars = 5; s.egg = e;
+    const ks = kidSave(S.kid); const bonus = 5 + (R.streak.n>0 && R.streak.n%7===0 ? 10 : 0); const e = addPts(ks, bonus); persist(); stars = bonus; s.egg = (s.egg||0) + e;
     R.xp += 30;
     if(s.phase==='boss') R.badges['boss'+R.ses] = d;
   }
@@ -1705,7 +1713,7 @@ function p5finish(){
     [[3,'st3'],[7,'st7'],[30,'st30']].forEach(([k,id])=>{ if(R.streak.n>=k && !R.badges[id]) R.badges[id] = d; });
     R.best = R.best||{}; R.best.acc = Math.max(R.best.acc||0, acc); R.best.mast = Math.max(R.best.mast||0, Object.keys(L.mast).length);
   }
-  s.sum = {acc, stars};
+  s.sum = {acc, stars, gain: s.gain||0};
   p5persist(); go('p5sum');
 }
 
@@ -1746,6 +1754,7 @@ function vP5Home(){
   const n = R.ses + 1, due = p5dueList().length, boss = n%10===0 && n<=100;
   const sub = R.cur ? `第 ${R.cur.n} 课 · 已做 ${R.cur.i} / ${R.cur.items.length} 题` : doneToday ? '今天的课完成了！明天再来。' : `第 ${n} 课 · ${boss ? '👾 '+P5PH.boss : P5PH[p5phase(n)]} · 约 ${R.set.min} 分钟`;
   app.innerHTML = `${G5.practice?'<div class="warn">练习模式：这次练习不会改变学习记录。</div>':''}
+  ${fScoreHTML()}<p class="p5how">每题第一次就答对 +1 ⭐（同一个字每天算一次），全对的短文 +3 ⭐，做完一课 +5 ⭐，每连续 7 天再 +10 ⭐。10 颗星 = 1 个蛋 🥚</p>
   <div class="p5home">
     <section class="p5hero">
       ${p5mascot(doneToday ? 'happy' : 'wave')}
@@ -1779,7 +1788,7 @@ function vP5Play(){
   const left = p5left(Q), right = p5right(Q);
   app.innerHTML = `<div class="p5bar"><i style="width:${Math.round(i/total*100)}%"></i></div>
   <div class="split p5"><div class="left">${left}</div><div class="right">${right}
-    ${fb ? `<section class="qcard p5fb ${fb.res}"><h3 class="fun">${fb.res==='ok' ? '答对了！' : fb.res==='hint' ? '有提示，下次自己来！' : '还差一点，记住它：'}</h3>${fb.exp||''}
+    ${fb ? `<section class="qcard p5fb ${fb.res}"><h3 class="fun">${fb.res==='ok' ? (fb.info.star ? `答对了！ +${fb.info.star} ⭐` : '答对了！') : fb.res==='hint' ? '有提示，下次自己来！' : '还差一点，记住它：'}</h3>${fb.exp||''}
       ${fb.res!=='ok' && Q.ph ? `<p class="p5ans">${esc(Q.ph.p.t)}${Q.ph.p.e?` <small>${esc(Q.ph.p.e)}</small>`:''}</p>`:''}
       <div class="xrow"><button class="big fun" data-p5="next">继续</button>${Q.kind!=='choice' && Q.item.c && !Q.item.diag && fb.snap ? `<button class="tb" data-p5="override">大人改判</button>`:''}</div></section>` : ''}
     <div class="xrow p5foot"><button class="tb" data-p5="pause">暂停</button>${!fb && Q.kind!=='none' && Q.g!=='comp' ? `<button class="tb" data-p5="dunno">我不会</button>`:''}</div>
@@ -1893,7 +1902,7 @@ function vP5Sum(){
       <div><b>${fixed} / ${wrong}</b><span>改正的错误</span></div>
     </div>
     <p>${s.kind==='today' ? `100 课的旅程：${Math.min(R.ses,100)} / 100　·　` : ''}已掌握 ${m} / 406 字　·　第一次就答对 ${s.sum.acc}%</p>
-    ${s.sum.stars ? `<p>得到 ${s.sum.stars} 颗星 ⭐${s.egg?'，还有一个蛋 🥚！':''}</p>`:''}
+    ${(s.sum.stars + s.sum.gain) ? `<p class="p5gain">这一课得到 <b>${s.sum.stars + s.sum.gain}</b> 颗星 ⭐（答题 ${s.sum.gain} + 完成奖励 ${s.sum.stars}）${s.egg ? `，还有 <b>${s.egg}</b> 个蛋 🥚！` : ''}</p>`:''}${fScoreHTML()}
     ${L.newc.length ? `<p class="p5chips">${L.newc.map(c=>`<span>${esc(c)}</span>`).join('')}</p>`:''}
     <div class="row"><button class="big fun" data-p5="home">回到首页</button>${s.egg?`<button class="big fun" data-f="eggs">🥚 去开蛋</button>`:''}</div></section>`;
 }
